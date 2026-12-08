@@ -1,0 +1,99 @@
+{{- if .Values.ingress.enabled }}
+{{- $fullname := include "campusbite.fullname" . -}}
+{{- $h := .Values.ingress.hosts -}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $fullname }}
+  labels:
+    {{- include "campusbite.labels" . | nindent 4 }}
+  {{- with .Values.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- if .Values.ingress.tls.enabled }}
+  tls:
+    - hosts:
+        - {{ $h.api }}
+        {{- if .Values.web.merchant.enabled }}
+        - {{ $h.merchant }}
+        {{- end }}
+        {{- if .Values.web.mobile.enabled }}
+        - {{ $h.mobile }}
+        {{- end }}
+      secretName: {{ .Values.ingress.tls.secretName }}
+  {{- end }}
+  rules:
+    - host: {{ $h.api }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $fullname }}-api
+                port:
+                  name: http
+    {{- if .Values.web.merchant.enabled }}
+    - host: {{ $h.merchant }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $fullname }}-web-merchant
+                port:
+                  name: http
+    {{- end }}
+    {{- if .Values.web.mobile.enabled }}
+    - host: {{ $h.mobile }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $fullname }}-web-mobile
+                port:
+                  name: http
+    {{- end }}
+---
+# WebSocket (/api/v1/ws) and NDJSON streaming (/api/v1/ai/chat): long timeouts, no buffering.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $fullname }}-realtime
+  labels:
+    {{- include "campusbite.labels" . | nindent 4 }}
+  annotations:
+    {{- with .Values.ingress.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+    {{- with .Values.ingress.realtimeAnnotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- if .Values.ingress.tls.enabled }}
+  tls:
+    - hosts:
+        - {{ $h.api }}
+      secretName: {{ .Values.ingress.tls.secretName }}
+  {{- end }}
+  rules:
+    - host: {{ $h.api }}
+      http:
+        paths:
+          {{- range list "/api/v1/ws" "/api/v1/ai/chat" }}
+          - path: {{ . }}
+            pathType: Exact
+            backend:
+              service:
+                name: {{ $fullname }}-api
+                port:
+                  name: http
+          {{- end }}
+{{- end }}

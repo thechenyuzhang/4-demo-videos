@@ -1,0 +1,54 @@
+{
+  "expo": {
+    "name": "食刻 CampusBite",
+    "slug": "campusbite",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "campusbite",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FFF8F0",
+    "ios": {
+      "bundleIdentifier": "com.campusbite.student",
+      "supportsTablet": false,
+      "infoPlist": { "NSAppTransportSecurity": { "NSAllowsLocalNetworking": true } }
+    },
+    "android": {
+      "package": "com.campusbite.student",
+      "adaptiveIcon": {
+        "backgroundColor": "#FF5A36",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "usesCleartextTraffic": true,
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "single",
+      "bundler": "metro",
+      "favicon": "./assets/images/favicon.png",
+      "lang": "zh-CN",
+      "name": "食刻 CampusBite",
+      "shortName": "食刻",
+      "themeColor": "#FF5A36",
+      "backgroundColor": "#FFF8F0"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#FF5A36",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 120
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

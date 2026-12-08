@@ -1,0 +1,2 @@
+// Generated at container start by /docker-entrypoint.d/40-campusbite-config.sh
+window.__CAMPUSBITE_CONFIG__ = { apiUrl: "${API_URL}" };

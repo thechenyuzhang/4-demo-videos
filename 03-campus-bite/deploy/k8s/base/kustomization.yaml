@@ -1,0 +1,38 @@
+# CampusBite · 食刻 — base manifests (environment-agnostic).
+# Render:   kubectl kustomize deploy/k8s/overlays/production
+# Secrets:  NOT part of the base. Create `campusbite-secrets` out-of-band
+#           (External Secrets / Sealed Secrets / `kubectl apply -f secret.example.yaml`
+#           after replacing every placeholder).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: campusbite
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: campusbite
+    includeSelectors: false
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - serviceaccount.yaml
+  - api-deployment.yaml
+  - api-service.yaml
+  - api-hpa.yaml
+  - api-pdb.yaml
+  - web-merchant.yaml
+  - web-mobile.yaml
+  - ingress.yaml
+  - networkpolicy.yaml
+
+images:
+  - name: campusbite-api
+    newName: ghcr.io/campusbite/campusbite-api
+    newTag: "1.0.0"
+  - name: campusbite-merchant
+    newName: ghcr.io/campusbite/campusbite-merchant
+    newTag: "1.0.0"
+  - name: campusbite-mobile-web
+    newName: ghcr.io/campusbite/campusbite-mobile-web
+    newTag: "1.0.0"

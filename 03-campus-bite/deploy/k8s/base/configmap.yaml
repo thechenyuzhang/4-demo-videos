@@ -1,0 +1,30 @@
+# Non-secret runtime configuration shared by the API pods.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: campusbite-config
+data:
+  API_ADDR: ":4302"
+  CORS_ORIGINS: "https://merchant.campusbite.example.com,https://m.campusbite.example.com"
+  # Local-first AI: point at an in-cluster Ollama service or a private inference endpoint.
+  OLLAMA_BASE_URL: "http://ollama.campusbite.svc.cluster.local:11434"
+  OLLAMA_MODEL: "qwen3:4b-instruct-8k"
+  AI_MAX_STEPS: "5"
+  DEMO_MODE: "false"
+  LOG_LEVEL: "info"
+  TZ: "Asia/Shanghai"
+  JWT_TTL: "168h"
+  # Migrations run in the init container; never seed demo data in a real cluster.
+  AUTO_MIGRATE: "false"
+  SEED_ON_EMPTY: "false"
+  # Graceful shutdown: fail /readyz, wait for endpoints to update, then drain.
+  SHUTDOWN_DRAIN_DELAY: "5s"
+  SHUTDOWN_TIMEOUT: "20s"
+---
+# Runtime config for the static web apps (rendered into /config.js at start).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: campusbite-web-config
+data:
+  API_URL: "https://api.campusbite.example.com"

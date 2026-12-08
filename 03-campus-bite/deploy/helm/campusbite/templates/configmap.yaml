@@ -1,0 +1,25 @@
+{{- include "campusbite.validate" . -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "campusbite.fullname" . }}-config
+  labels:
+    {{- include "campusbite.labels" . | nindent 4 }}
+data:
+  API_ADDR: ":{{ .Values.api.port }}"
+  {{- range $k, $v := .Values.config }}
+  {{ $k }}: {{ $v | quote }}
+  {{- end }}
+  APP_VERSION: {{ .Chart.AppVersion | quote }}
+  # Migrations are handled by the chart (hook Job or init container).
+  AUTO_MIGRATE: "false"
+  SEED_ON_EMPTY: "false"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "campusbite.fullname" . }}-web-config
+  labels:
+    {{- include "campusbite.labels" . | nindent 4 }}
+data:
+  API_URL: {{ .Values.web.apiUrl | quote }}

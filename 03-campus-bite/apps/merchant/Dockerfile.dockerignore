@@ -1,0 +1,12 @@
+# Build context is 03-campus-bite/; only ship what the merchant image needs.
+**
+!apps/merchant/package.json
+!apps/merchant/package-lock.json
+!apps/merchant/index.html
+!apps/merchant/vite.config.ts
+!apps/merchant/tsconfig*.json
+!apps/merchant/components.json
+!apps/merchant/.oxlintrc.json
+!apps/merchant/public/**
+!apps/merchant/src/**
+!deploy/docker/web/**

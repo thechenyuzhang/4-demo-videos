@@ -1,0 +1,16 @@
+{
+ "task": "derma",
+ "points": 1200,
+ "dim": 1280,
+ "tile": 64,
+ "cols": 40,
+ "umap": {
+  "n_neighbors": 20,
+  "min_dist": 0.15,
+  "metric": "cosine",
+  "random_state": 42
+ },
+ "knn10_acc": 0.8175,
+ "subset_of_test": 2005,
+ "projection": "kNN barycentric projection onto the fitted UMAP layout (k=10, cosine)"
+}

@@ -1,0 +1,20 @@
+# Build context for the web images (apps/*/Dockerfile use the project root as
+# context so they can share deploy/docker/web). The API image uses
+# services/api as its own context.
+**/node_modules
+**/dist
+**/.expo
+**/.vite
+**/*.tsbuildinfo
+**/.DS_Store
+**/*.log
+.git
+.github
+.logs
+.tools
+services
+demo
+docs
+videos
+deploy/k8s
+deploy/helm

@@ -1,0 +1,189 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ───────────── 同频 Vibe design tokens ─────────────
+   warm-white canvas · candy gradient (hot pink → orange → violet) · 24–28px radii · soft layered shadows */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: "Plus Jakarta Sans Variable", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-display: "Outfit Variable", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", system-ui, sans-serif;
+  --font-heading: var(--font-display);
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  --color-canvas: #fafaf7;
+  --color-ink: #1c1526;
+  --color-ink-soft: #5f5870;
+  --color-ink-faint: #9a93a8;
+  --color-pink: #ff3d7f;
+  --color-orange: #ff8a3d;
+  --color-violet: #7c5cff;
+  --color-mint: #2fd6a6;
+  --color-sky: #3db8ff;
+  --color-lemon: #ffd23d;
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.25);
+  --radius-2xl: calc(var(--radius) * 1.5);
+  --radius-3xl: calc(var(--radius) * 1.75);
+  --radius-4xl: calc(var(--radius) * 2.25);
+
+  --shadow-soft: 0 1px 2px rgb(28 21 38 / 0.04), 0 6px 18px -6px rgb(28 21 38 / 0.08), 0 18px 40px -16px rgb(124 92 255 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(28 21 38 / 0.05), 0 14px 30px -8px rgb(28 21 38 / 0.14), 0 30px 60px -20px rgb(255 61 127 / 0.22);
+  --shadow-sticker: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 2px 0 rgb(28 21 38 / 0.06), 0 6px 14px -6px rgb(28 21 38 / 0.16);
+  --shadow-glow: 0 10px 30px -8px rgb(255 61 127 / 0.55), 0 6px 20px -10px rgb(124 92 255 / 0.6);
+
+  --animate-shimmer: shimmer 2.2s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-gradient: gradient-pan 8s ease infinite;
+  @keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+    50% { transform: translateY(-8px) rotate(var(--r, 0deg)); }
+  }
+  @keyframes gradient-pan {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+}
+
+:root {
+  --radius: 1.25rem;
+  --candy: linear-gradient(120deg in oklch, #ff3d7f 0%, #ff8a3d 48%, #7c5cff 100%);
+  --candy-soft: linear-gradient(120deg in oklch, #ffe3ee 0%, #fff0e4 50%, #ece7ff 100%);
+
+  --background: #fafaf7;
+  --foreground: #1c1526;
+  --card: #ffffff;
+  --card-foreground: #1c1526;
+  --popover: #ffffff;
+  --popover-foreground: #1c1526;
+  --primary: #ff3d7f;
+  --primary-foreground: #ffffff;
+  --secondary: #f3f0ea;
+  --secondary-foreground: #1c1526;
+  --muted: #f3f1ec;
+  --muted-foreground: #6e6780;
+  --accent: #f4efff;
+  --accent-foreground: #3b2a8c;
+  --destructive: #e5484d;
+  --border: #ece8e1;
+  --input: #e6e1d9;
+  --ring: #7c5cff;
+  --chart-1: #ff3d7f;
+  --chart-2: #ff8a3d;
+  --chart-3: #7c5cff;
+  --chart-4: #2fd6a6;
+  --chart-5: #3db8ff;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-canvas text-ink;
+    font-feature-settings: "ss01", "cv11";
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  ::selection {
+    background: rgb(255 61 127 / 0.2);
+  }
+}
+
+@layer utilities {
+  .bg-candy {
+    background-image: var(--candy);
+  }
+  .bg-candy-soft {
+    background-image: var(--candy-soft);
+  }
+  .bg-candy-animated {
+    background-image: linear-gradient(110deg in oklch, #ff3d7f, #ff8a3d, #7c5cff, #ff3d7f);
+    background-size: 300% 300%;
+    animation: var(--animate-gradient);
+  }
+  .text-candy {
+    background-image: var(--candy);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .glass {
+    background: rgb(255 255 255 / 0.72);
+    backdrop-filter: saturate(1.8) blur(18px);
+    -webkit-backdrop-filter: saturate(1.8) blur(18px);
+  }
+  .ring-candy {
+    position: relative;
+  }
+  .ring-candy::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    padding: 2px;
+    background: var(--candy);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .skeleton-shimmer {
+    background: linear-gradient(90deg, #f0ece5 0%, #f8f6f2 40%, #f0ece5 80%);
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+  .dotted-bg {
+    background-image: radial-gradient(rgb(28 21 38 / 0.07) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+}

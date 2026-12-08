@@ -1,0 +1,58 @@
+# Production: 3+ API replicas spread across zones, bigger HPA ceiling and
+# resources, stricter PDB. Images are pinned to immutable tags by CD.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: campusbite
+
+resources:
+  - ../../base
+
+labels:
+  - pairs:
+      app.kubernetes.io/environment: production
+    includeSelectors: false
+
+images:
+  - name: ghcr.io/campusbite/campusbite-api
+    newTag: "1.0.0"
+  - name: ghcr.io/campusbite/campusbite-merchant
+    newTag: "1.0.0"
+  - name: ghcr.io/campusbite/campusbite-mobile-web
+    newTag: "1.0.0"
+
+replicas:
+  - name: campusbite-api
+    count: 3
+
+patches:
+  - target:
+      kind: HorizontalPodAutoscaler
+      name: campusbite-api
+    patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 3
+      - op: replace
+        path: /spec/maxReplicas
+        value: 20
+  - target:
+      kind: PodDisruptionBudget
+      name: campusbite-api
+    patch: |-
+      - op: replace
+        path: /spec/minAvailable
+        value: 2
+  - target:
+      kind: Deployment
+      name: campusbite-api
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests:
+            cpu: 250m
+            memory: 256Mi
+          limits:
+            cpu: "2"
+            memory: 1Gi

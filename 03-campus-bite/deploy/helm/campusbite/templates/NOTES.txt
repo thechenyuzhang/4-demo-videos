@@ -1,0 +1,15 @@
+食刻 CampusBite {{ .Chart.AppVersion }} deployed to namespace {{ .Release.Namespace }}.
+
+Student app : https://{{ .Values.ingress.hosts.mobile }}
+Merchant    : https://{{ .Values.ingress.hosts.merchant }}
+API         : https://{{ .Values.ingress.hosts.api }}  (docs: /docs, metrics: /metrics)
+
+Check rollout:
+  kubectl -n {{ .Release.Namespace }} rollout status deploy/{{ include "campusbite.fullname" . }}-api
+  helm test {{ .Release.Name }} -n {{ .Release.Namespace }}
+
+Secrets come from: {{ include "campusbite.secretName" . }}
+Migrations mode  : {{ .Values.migrations.mode }}
+{{- if eq .Values.config.DEMO_MODE "true" }}
+WARNING: DEMO_MODE=true enables POST /api/v1/admin/reset (guarded by ADMIN_TOKEN).
+{{- end }}

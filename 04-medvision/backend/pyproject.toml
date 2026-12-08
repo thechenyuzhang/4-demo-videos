@@ -1,0 +1,40 @@
+[project]
+name = "medvision"
+version = "0.1.0"
+description = "智影 MedVision · AI 医学影像分析智能体 (Vision Agent) backend"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "torch",
+  "torchvision",
+  "timm",
+  "safetensors",
+  "medmnist",
+  "numpy",
+  "pillow",
+  "scikit-learn",
+  "umap-learn",
+  "fastapi",
+  "uvicorn[standard]",
+  "python-multipart",
+  "pydantic-ai-slim[openai]",
+  "httpx",
+  "huggingface-hub",
+  "fpdf2",
+]
+
+[dependency-groups]
+dev = ["ruff", "pyright"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.File", "fastapi.Form", "fastapi.Query", "fastapi.Depends"]

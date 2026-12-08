@@ -1,0 +1,1887 @@
+openapi: 3.1.0
+info:
+  title: 食刻 CampusBite API
+  version: 1.0.0
+  summary: Cloud-native campus food ordering — REST + WebSocket + AI ordering assistant.
+  description: |
+    Go 1.26 backend for the CampusBite student app (Expo) and merchant console (React).
+
+    * **Auth** — `POST /api/v1/auth/login` returns a JWT (HS256). Send it as
+      `Authorization: Bearer <token>`; the WebSocket accepts it as `?token=`.
+      Roles: `student`, `merchant` (scoped to one shop).
+    * **Money** is always integer **cents** (`*_cents`), times are RFC 3339.
+    * **Realtime** — `GET /api/v1/ws` streams order / queue / menu / shop events.
+      Events are fanned out through Redis pub/sub so any replica can serve any client.
+    * **AI 点餐助手** — `POST /api/v1/ai/chat` streams NDJSON events produced by a
+      CloudWeGo Eino tool-calling loop on a local Ollama model.
+    * **Errors** — every non-2xx JSON response is `{"error": "<中文提示>"}`.
+    * **Rate limits** (Redis, shared by all replicas): login 20/min/IP,
+      orders 30/min/user, AI 20/min/user → `429` + `Retry-After`.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: http://localhost:4302
+    description: Local development (./dev.sh)
+  - url: https://api.campusbite.example.com
+    description: Production (Kubernetes ingress)
+tags:
+  - name: system
+    description: Health probes, metrics, docs, static assets
+  - name: auth
+    description: JWT login
+  - name: catalog
+    description: Public shop / menu / search data (no auth required)
+  - name: student
+    description: Profile, coupons, favourites, campus card wallet
+  - name: cart
+    description: Per-student cart (Redis hash), grouped by shop
+  - name: orders
+    description: Checkout, ordering, pickup and reviews
+  - name: ai
+    description: AI 点餐助手 (streaming)
+  - name: realtime
+    description: WebSocket event stream (Redis pub/sub fan-out)
+  - name: merchant
+    description: Merchant console (role `merchant`)
+  - name: ops
+    description: Operational status for the merchant console's 云原生 panel
+  - name: admin
+    description: Demo-only maintenance
+
+security: []
+
+paths:
+  /healthz:
+    get:
+      tags: [system]
+      summary: Liveness probe
+      operationId: healthz
+      responses:
+        "200":
+          description: Process is alive
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, uptime_seconds]
+                properties:
+                  status: { type: string, const: ok }
+                  uptime_seconds: { type: integer }
+  /readyz:
+    get:
+      tags: [system]
+      summary: Readiness probe (Postgres + Redis reachable, not draining)
+      operationId: readyz
+      responses:
+        "200":
+          description: Ready to receive traffic
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Readiness" }
+        "503":
+          description: A dependency is down or the pod is draining for shutdown
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Readiness" }
+  /metrics:
+    get:
+      tags: [system]
+      summary: Prometheus metrics
+      description: |
+        Exposition format. Notable series: `campusbite_http_requests_total{method,route,status}`,
+        `campusbite_http_request_duration_seconds`, `campusbite_http_in_flight_requests`,
+        `campusbite_ws_connections`, `campusbite_events_published_total{type}`,
+        `campusbite_orders_created_total{payment_method}`, `campusbite_order_transitions_total{to}`,
+        `campusbite_ai_requests_total{outcome}`, `campusbite_ai_tool_calls_total{tool}`,
+        `campusbite_ai_turn_duration_seconds`, `campusbite_cache_requests_total{cache,result}`,
+        `campusbite_rate_limited_total{scope}`, `campusbite_build_info`, plus Go/process collectors.
+      operationId: metrics
+      responses:
+        "200":
+          description: Prometheus text exposition
+          content:
+            text/plain:
+              schema: { type: string }
+  /openapi.yaml:
+    get:
+      tags: [system]
+      summary: This document
+      operationId: openapi
+      responses:
+        "200":
+          description: OpenAPI 3.1 YAML
+          content:
+            application/yaml:
+              schema: { type: string }
+  /docs:
+    get:
+      tags: [system]
+      summary: Interactive API reference (Scalar)
+      operationId: docs
+      responses:
+        "200":
+          description: HTML page
+          content:
+            text/html:
+              schema: { type: string }
+  /:
+    get:
+      tags: [system]
+      summary: Service index
+      operationId: index
+      responses:
+        "200":
+          description: Links to docs / spec / metrics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  name: { type: string }
+                  version: { type: string }
+                  docs: { type: string }
+                  openapi: { type: string }
+                  metrics: { type: string }
+  /assets/{path}:
+    get:
+      tags: [system]
+      summary: Embedded food photography and shop banners
+      description: Images are compiled into the binary (`go:embed`), e.g. `/assets/images/dishes/lanzhou-lamian.webp`. Cached for 24h.
+      operationId: asset
+      parameters:
+        - name: path
+          in: path
+          required: true
+          schema: { type: string }
+          example: images/dishes/lanzhou-lamian.webp
+      responses:
+        "200":
+          description: Image
+          content:
+            image/webp:
+              schema: { type: string, format: binary }
+        "404":
+          description: Unknown asset
+
+  /api/v1/auth/login:
+    post:
+      tags: [auth]
+      summary: Log in (student 学号 or merchant account)
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginRequest" }
+            example: { username: "2023010001", password: "campus123", role: student }
+      responses:
+        "200":
+          description: JWT and the user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LoginResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /api/v1/auth/me:
+    get:
+      tags: [auth]
+      summary: Current user (any role)
+      operationId: me
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /api/v1/home:
+    get:
+      tags: [catalog]
+      summary: Home screen — banners, category chips and shops with live wait times
+      operationId: home
+      responses:
+        "200":
+          description: Home payload
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [banners, categories, shops]
+                properties:
+                  banners:
+                    type: array
+                    items: { $ref: "#/components/schemas/Banner" }
+                  categories:
+                    type: array
+                    items: { $ref: "#/components/schemas/CategoryChip" }
+                  shops:
+                    type: array
+                    items: { $ref: "#/components/schemas/Merchant" }
+  /api/v1/shops:
+    get:
+      tags: [catalog]
+      summary: List shops (optionally by category)
+      operationId: listShops
+      parameters:
+        - name: category
+          in: query
+          schema: { $ref: "#/components/schemas/ShopCategory" }
+      responses:
+        "200":
+          description: Shops with live queue length and wait estimate
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Merchant" }
+  /api/v1/shops/{id}:
+    get:
+      tags: [catalog]
+      summary: Shop detail (with favourite flag when called by a student)
+      operationId: getShop
+      security: [{}, { bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      responses:
+        "200":
+          description: Shop
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [shop, favorite]
+                properties:
+                  shop: { $ref: "#/components/schemas/Merchant" }
+                  favorite: { type: boolean }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /api/v1/shops/{id}/menu:
+    get:
+      tags: [catalog]
+      summary: Shop menu grouped by category (Redis-cached, invalidated on every edit)
+      operationId: getMenu
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      responses:
+        "200":
+          description: Categories with dishes
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Category" }
+  /api/v1/shops/{id}/reviews:
+    get:
+      tags: [catalog]
+      summary: Latest reviews and rating summary of a shop
+      operationId: shopReviews
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      responses:
+        "200":
+          description: Reviews
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReviewList" }
+  /api/v1/dishes/{id}:
+    get:
+      tags: [catalog]
+      summary: Dish detail
+      operationId: getDish
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      responses:
+        "200":
+          description: Dish
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Dish" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /api/v1/search:
+    get:
+      tags: [catalog]
+      summary: Search shops and dishes (every whitespace-separated token must match)
+      operationId: search
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string }
+          example: 牛肉 面
+      responses:
+        "200":
+          description: Matches
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [shops, dishes]
+                properties:
+                  shops:
+                    type: array
+                    items: { $ref: "#/components/schemas/Merchant" }
+                  dishes:
+                    type: array
+                    items: { $ref: "#/components/schemas/Dish" }
+
+  /api/v1/me:
+    get:
+      tags: [student]
+      summary: 我的 — profile, campus card balance and counters
+      operationId: profile
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Profile
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user, stats]
+                properties:
+                  user: { $ref: "#/components/schemas/User" }
+                  stats:
+                    type: object
+                    required: [orders, coupons, favorites]
+                    properties:
+                      orders: { type: integer }
+                      coupons: { type: integer, description: Usable coupons }
+                      favorites: { type: integer }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/v1/me/coupons:
+    get:
+      tags: [student]
+      summary: All coupons (unused first)
+      operationId: myCoupons
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Coupons
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/UserCoupon" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /api/v1/me/favorites:
+    get:
+      tags: [student]
+      summary: Favourite shops
+      operationId: myFavorites
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Shops
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Merchant" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /api/v1/me/favorites/{merchantID}:
+    parameters:
+      - name: merchantID
+        in: path
+        required: true
+        schema: { type: integer, format: int64 }
+    put:
+      tags: [student]
+      summary: Favourite a shop
+      operationId: addFavorite
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Favourite state
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FavoriteState" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    delete:
+      tags: [student]
+      summary: Remove a favourite
+      operationId: removeFavorite
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Favourite state
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FavoriteState" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /api/v1/me/wallet:
+    get:
+      tags: [student]
+      summary: 校园卡 balance and the latest 30 transactions
+      operationId: wallet
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Wallet
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [balance_cents, transactions]
+                properties:
+                  balance_cents: { type: integer }
+                  transactions:
+                    type: array
+                    items: { $ref: "#/components/schemas/WalletTxn" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /api/v1/me/wallet/topup:
+    post:
+      tags: [student]
+      summary: Mock campus-card top-up (¥1 – ¥500)
+      operationId: topUp
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount_cents]
+              properties:
+                amount_cents: { type: integer, minimum: 100, maximum: 50000 }
+      responses:
+        "200":
+          description: New balance
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  balance_cents: { type: integer }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /api/v1/cart:
+    get:
+      tags: [cart]
+      summary: Cart grouped by shop, priced with the live menu
+      description: The cart lives in a Redis hash per student (7-day TTL). Sold-out or deleted dishes are flagged and excluded from totals.
+      operationId: getCart
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Cart
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Cart" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    delete:
+      tags: [cart]
+      summary: Clear the cart (one shop with merchant_id, else everything)
+      operationId: clearCart
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: merchant_id
+          in: query
+          schema: { type: integer, format: int64 }
+      responses:
+        "200":
+          description: Remaining cart
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Cart" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /api/v1/cart/items:
+    post:
+      tags: [cart]
+      summary: Add a dish (options validated; identical lines merge)
+      operationId: addCartItem
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AddToCartInput" }
+            example: { dish_id: 4, qty: 1, options: { "辣度": ["中辣"], "加料": ["加煎蛋"] } }
+      responses:
+        "200":
+          description: Updated cart and the affected line
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [cart, line]
+                properties:
+                  cart: { $ref: "#/components/schemas/Cart" }
+                  line: { $ref: "#/components/schemas/CartLine" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /api/v1/cart/items/{lineID}:
+    parameters:
+      - name: lineID
+        in: path
+        required: true
+        schema: { type: string }
+    patch:
+      tags: [cart]
+      summary: Set quantity (0 removes the line)
+      operationId: updateCartItem
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [qty]
+              properties:
+                qty: { type: integer, minimum: 0, maximum: 20 }
+      responses:
+        "200":
+          description: Cart
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Cart" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [cart]
+      summary: Remove a line
+      operationId: deleteCartItem
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Cart
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Cart" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /api/v1/checkout:
+    get:
+      tags: [orders]
+      summary: Checkout preview for one shop — coupons, pickup slots, payment methods, ETA
+      operationId: checkout
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: merchant_id
+          in: query
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        "200":
+          description: Preview
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CheckoutPreview" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /api/v1/orders:
+    post:
+      tags: [orders]
+      summary: Place and pay an order from the shop's cart lines
+      description: |
+        Atomic: locks the shop row (sequential pickup code), charges the campus card
+        (or marks the mock QR payment as paid), consumes the coupon, writes the
+        timeline, clears those cart lines, recomputes the kitchen queue and pushes
+        `order.created` to the merchant board.
+      operationId: placeOrder
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PlaceOrderInput" }
+      responses:
+        "201":
+          description: Order created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "402":
+          description: 校园卡余额不足
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+    get:
+      tags: [orders]
+      summary: My orders
+      operationId: myOrders
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: status
+          in: query
+          description: "`active` = placed/accepted/preparing/ready, `history` = completed/rejected/cancelled; omit for all"
+          schema: { type: string, enum: [active, history] }
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: Orders (newest first; active ones include queue position)
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Order" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /api/v1/orders/{id}:
+    get:
+      tags: [orders]
+      summary: Order detail with timeline, queue position and ETA
+      operationId: myOrder
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      responses:
+        "200":
+          description: Order
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /api/v1/orders/{id}/cancel:
+    post:
+      tags: [orders]
+      summary: Cancel before the shop accepts (refunded)
+      operationId: cancelOrder
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      responses:
+        "200":
+          description: Cancelled order
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /api/v1/orders/{id}/confirm:
+    post:
+      tags: [orders]
+      summary: Confirm pickup (ready → completed)
+      operationId: confirmPickup
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      responses:
+        "200":
+          description: Completed order
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /api/v1/orders/{id}/reorder:
+    post:
+      tags: [orders]
+      summary: 再来一单 — copy the order's items back into the cart
+      operationId: reorder
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      responses:
+        "200":
+          description: Cart plus the names of items that could not be re-added
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [cart, skipped]
+                properties:
+                  cart: { $ref: "#/components/schemas/Cart" }
+                  skipped:
+                    type: array
+                    items: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /api/v1/orders/{id}/review:
+    post:
+      tags: [orders]
+      summary: 评价 a completed order (stars + tags + text)
+      operationId: reviewOrder
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReviewInput" }
+      responses:
+        "201":
+          description: Review (also pushed to the merchant inbox as `review.created`)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Review" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /api/v1/review-tags:
+    get:
+      tags: [orders]
+      summary: Quick tags offered in the review sheet
+      operationId: reviewTags
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Tags
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { type: string }
+              example: [味道赞, 分量足, 出餐快, 包装好, 性价比高, 食材新鲜, 辣度刚好, 偏咸, 偏油, 等太久]
+
+  /api/v1/ai/chat:
+    post:
+      tags: [ai]
+      summary: AI 点餐助手 — one streamed assistant turn
+      description: |
+        Runs an Eino tool-calling loop (max `AI_MAX_STEPS`) on the local Ollama model
+        with tools `search_menu`, `recommend`, `add_to_cart` and `estimate_wait`.
+        The response is **NDJSON** (`application/x-ndjson`): one `AIEvent` per line,
+        flushed as soon as it is produced, always terminated by `{"type":"done"}`.
+        Send the conversation so far; include `dish_ids` on assistant turns that
+        showed dish cards so the model can refer back to them ("就要第一个").
+
+        Example stream:
+
+        ```
+        {"type":"tool","name":"recommend","label":"正在按你的口味和预算挑菜","args":"{\"budget\":20,\"craving\":\"面\",\"spicy\":\"中辣\"}"}
+        {"type":"dishes","title":"小刻为你挑了这些","dishes":[{"id":12,"name":"红烧牛肉面","price_cents":1800}]}
+        {"type":"text","delta":"推荐二食堂的红烧牛肉面"}
+        {"type":"done"}
+        ```
+      operationId: aiChat
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AIChatRequest" }
+            example:
+              messages:
+                - { role: user, content: "中午想吃点辣的面，20块以内，别等太久" }
+      responses:
+        "200":
+          description: Stream of AI events
+          content:
+            application/x-ndjson:
+              schema: { $ref: "#/components/schemas/AIEvent" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+
+  /api/v1/ws:
+    get:
+      tags: [realtime]
+      summary: Realtime event stream (WebSocket)
+      description: |
+        Upgrade to WebSocket. Optional `token` query parameter selects the topics:
+        guests receive `broadcast` only; students also get `user:{id}`; merchants get
+        `merchant:{id}`. Every message is a `WSEvent` JSON text frame; the first one is
+        `hello`. The server pings every 25 s. Event types:
+
+        | type | topic | data |
+        |---|---|---|
+        | `hello` | self | `{role, user_id?, merchant_id?}` |
+        | `order.created` | merchant | `Order` |
+        | `order.updated` | user + merchant | `Order` |
+        | `queue.updated` | user | `QueueUpdate` (merchant: `{queue_length}`) |
+        | `shop.updated` | broadcast | `Merchant` (open/closed, queue, wait) |
+        | `menu.updated` | broadcast | `MenuChange` (price / sold-out / CRUD) |
+        | `cart.updated` | user | `{count, total_cents}` |
+        | `wallet.updated` | user | `{balance_cents}` |
+        | `review.created` | merchant | `Review` |
+        | `review.replied` | user | `Review` |
+        | `demo.reset` | broadcast | `{}` |
+      operationId: websocket
+      parameters:
+        - name: token
+          in: query
+          schema: { type: string }
+          description: JWT (browsers cannot set headers on WebSocket handshakes)
+      responses:
+        "101":
+          description: Switching Protocols — then `WSEvent` frames
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WSEvent" }
+        "400":
+          description: Not a WebSocket upgrade request
+
+  /api/v1/merchant/store:
+    get:
+      tags: [merchant]
+      summary: The merchant's own shop with live queue
+      operationId: merchantStore
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Shop
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Merchant" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    patch:
+      tags: [merchant]
+      summary: Open/close the shop, set prep capacity / avg prep time / notice
+      description: Re-estimates every active order's ETA and broadcasts `shop.updated`.
+      operationId: updateStore
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StoreSettings" }
+      responses:
+        "200":
+          description: Updated shop
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Merchant" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/v1/merchant/orders:
+    get:
+      tags: [merchant]
+      summary: Order board — today's orders (or every active order with scope=active)
+      operationId: merchantOrders
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: scope
+          in: query
+          schema: { type: string, enum: [active] }
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: Orders with queue positions
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Order" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/v1/merchant/orders/{id}/{action}:
+    post:
+      tags: [merchant]
+      summary: Advance an order (accept → start → ready → complete) or reject with refund
+      description: |
+        State machine: `accept` placed→accepted · `start` placed|accepted→preparing ·
+        `ready` preparing→ready · `complete` ready→completed · `reject`
+        placed|accepted→rejected (campus card refunded, coupon restored).
+        Pushes `order.updated` to both the student and the board.
+      operationId: merchantTransition
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/ID"
+        - name: action
+          in: path
+          required: true
+          schema: { type: string, enum: [accept, start, ready, complete, reject] }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string, description: Reject reason shown to the student }
+      responses:
+        "200":
+          description: Updated order
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /api/v1/merchant/menu:
+    get:
+      tags: [merchant]
+      summary: Full menu for editing (uncached)
+      operationId: merchantMenu
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Categories with dishes
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Category" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/v1/merchant/dishes:
+    post:
+      tags: [merchant]
+      summary: Create a dish
+      operationId: createDish
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/DishInput"
+                - required: [name, price_cents]
+      responses:
+        "201":
+          description: Dish (broadcast as `menu.updated`)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Dish" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/v1/merchant/dishes/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ID"
+    patch:
+      tags: [merchant]
+      summary: Patch a dish — price, sold-out toggle, options… (reflected instantly in the app)
+      operationId: updateDish
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DishInput" }
+            example: { price_cents: 1500, is_sold_out: false }
+      responses:
+        "200":
+          description: Dish (broadcast as `menu.updated`)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Dish" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [merchant]
+      summary: Delete a dish (past orders keep their snapshot)
+      operationId: deleteDish
+      security: [{ bearerAuth: [] }]
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /api/v1/merchant/categories:
+    post:
+      tags: [merchant]
+      summary: Create a menu category
+      operationId: createCategory
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/CategoryInput"
+                - required: [name]
+      responses:
+        "201":
+          description: Category
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Category" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/v1/merchant/categories/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ID"
+    patch:
+      tags: [merchant]
+      summary: Rename a category / change its icon
+      operationId: updateCategory
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CategoryInput" }
+      responses:
+        "204": { description: Updated }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [merchant]
+      summary: Delete a category (its dishes become uncategorised)
+      operationId: deleteCategory
+      security: [{ bearerAuth: [] }]
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /api/v1/merchant/images:
+    get:
+      tags: [merchant]
+      summary: Image library (embedded dish photos) for the dish editor
+      operationId: imageLibrary
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Asset paths
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { type: string, example: /assets/images/dishes/lanzhou-lamian.webp }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/v1/merchant/analytics:
+    get:
+      tags: [merchant]
+      summary: Dashboard — today vs yesterday KPIs, orders per hour, 14-day trend, top items, ratings
+      operationId: analytics
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Analytics
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Analytics" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/v1/merchant/reviews:
+    get:
+      tags: [merchant]
+      summary: Reviews inbox
+      operationId: merchantReviews
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: filter
+          in: query
+          schema: { type: string, enum: [unreplied] }
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: Reviews
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReviewList" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /api/v1/merchant/reviews/{id}/reply:
+    post:
+      tags: [merchant]
+      summary: Reply to a review (pushed to the student as `review.replied`)
+      operationId: replyReview
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/ID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reply]
+              properties:
+                reply: { type: string, minLength: 1, maxLength: 200 }
+      responses:
+        "200":
+          description: Review
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Review" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/v1/ops/status:
+    get:
+      tags: [ops]
+      summary: Cloud-native ops snapshot — instance, runtime and dependency health
+      operationId: opsStatus
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200":
+          description: Status of this replica and its dependencies (Postgres, Redis, Ollama)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OpsStatus" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /api/v1/admin/reset:
+    post:
+      tags: [admin]
+      summary: Reset to the deterministic demo dataset (DEMO_MODE only)
+      operationId: adminReset
+      security: [{ adminToken: [] }]
+      responses:
+        "200":
+          description: Reset done; `demo.reset` broadcast to every client
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, const: reset }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: "HS256 JWT from /api/v1/auth/login. Claims: uid, role, mid (merchant id), name."
+    adminToken:
+      type: apiKey
+      in: header
+      name: X-Admin-Token
+
+  parameters:
+    ID:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, format: int64, minimum: 1 }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 200 }
+
+  responses:
+    BadRequest:
+      description: Invalid input
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unauthorized:
+      description: Missing / invalid token or wrong credentials
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: 请先登录 }
+    Forbidden:
+      description: Wrong role
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: 无权访问 }
+    NotFound:
+      description: Not found (or not visible to the caller)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Conflict:
+      description: State conflict (sold out, shop closed, order already moved on, already reviewed…)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: 订单状态已变化，请刷新后重试 }
+    TooManyRequests:
+      description: Rate limited (Redis fixed window)
+      headers:
+        Retry-After:
+          schema: { type: integer }
+          description: Seconds until the window resets
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: 操作太频繁，请稍后再试 }
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string, description: User-facing message (简体中文) }
+
+    Readiness:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [ready, not_ready, draining] }
+        checks:
+          type: object
+          properties:
+            postgres: { type: string, description: '"ok" or the error' }
+            redis: { type: string }
+
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username: { type: string, description: 学号 (students) or shop account (merchants) }
+        password: { type: string, format: password }
+        role: { type: string, enum: [student, merchant], description: Optional — rejects accounts of another role }
+    LoginResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token: { type: string }
+        user: { $ref: "#/components/schemas/User" }
+
+    User:
+      type: object
+      required: [id, role, username, name, avatar, college, balance_cents, created_at]
+      properties:
+        id: { type: integer, format: int64 }
+        role: { type: string, enum: [student, merchant, admin] }
+        username: { type: string }
+        name: { type: string }
+        avatar: { type: string, description: Emoji avatar }
+        college: { type: string }
+        balance_cents: { type: integer, description: 校园卡余额 }
+        merchant_id: { type: integer, format: int64, description: Present for merchant accounts }
+        created_at: { type: string, format: date-time }
+
+    ShopCategory:
+      type: string
+      enum: [canteen, noodles, halal, light, drinks, bbq]
+
+    CategoryChip:
+      type: object
+      required: [key, name, emoji, color]
+      properties:
+        key: { $ref: "#/components/schemas/ShopCategory" }
+        name: { type: string }
+        emoji: { type: string }
+        color: { type: string, description: Background colour (hex) }
+
+    Banner:
+      type: object
+      required: [id, title, subtitle, image, action, sort]
+      properties:
+        id: { type: integer, format: int64 }
+        title: { type: string }
+        subtitle: { type: string }
+        image: { type: string }
+        merchant_id: { type: [integer, "null"], format: int64 }
+        action: { type: string, enum: [coupons, ai, shop, ""] }
+        sort: { type: integer }
+
+    Merchant:
+      type: object
+      required: [id, slug, name, category, letter, location, description, is_open, prep_capacity, avg_prep_minutes, rating, queue_length, wait_minutes, wait_level]
+      properties:
+        id: { type: integer, format: int64 }
+        slug: { type: string }
+        name: { type: string }
+        category: { $ref: "#/components/schemas/ShopCategory" }
+        letter: { type: string, description: Pickup-code prefix (A–F) }
+        location: { type: string }
+        description: { type: string }
+        notice: { type: string, description: 店铺公告 }
+        banner: { type: string }
+        logo: { type: string, description: Emoji logo }
+        tags: { type: array, items: { type: string } }
+        distance_m: { type: integer }
+        open_time: { type: string, example: "10:30" }
+        close_time: { type: string, example: "20:30" }
+        is_open: { type: boolean }
+        prep_capacity: { type: integer, description: Orders cooked in parallel }
+        avg_prep_minutes: { type: integer, description: Minutes per batch }
+        min_order_cents: { type: integer }
+        rating: { type: number, format: double }
+        rating_count: { type: integer }
+        monthly_sales: { type: integer }
+        sort: { type: integer }
+        queue_length: { type: integer, description: Orders in the kitchen queue (live) }
+        wait_minutes: { type: integer, description: Estimated wait for a new order (live) }
+        wait_level: { type: string, enum: [fast, normal, busy, closed] }
+
+    OptionChoice:
+      type: object
+      required: [name, price_cents]
+      properties:
+        name: { type: string, example: 加煎蛋 }
+        price_cents: { type: integer, description: Price delta }
+    OptionGroup:
+      type: object
+      required: [name, type, required, choices]
+      properties:
+        name: { type: string, example: 辣度 }
+        type: { type: string, enum: [single, multi] }
+        required: { type: boolean }
+        max: { type: integer, description: Max picks for multi groups }
+        default: { type: string }
+        choices:
+          type: array
+          items: { $ref: "#/components/schemas/OptionChoice" }
+    Selection:
+      type: object
+      description: Option group name → chosen choice names, e.g. {"辣度":["中辣"],"加料":["加煎蛋"]}
+      additionalProperties:
+        type: array
+        items: { type: string }
+
+    Dish:
+      type: object
+      required: [id, merchant_id, name, price_cents, image, tags, spicy, options, is_sold_out]
+      properties:
+        id: { type: integer, format: int64 }
+        merchant_id: { type: integer, format: int64 }
+        category_id: { type: [integer, "null"], format: int64 }
+        slug: { type: string }
+        name: { type: string }
+        description: { type: string }
+        price_cents: { type: integer }
+        original_price_cents: { type: [integer, "null"] }
+        image: { type: string }
+        tags: { type: array, items: { type: string } }
+        spicy: { type: integer, minimum: 0, maximum: 3 }
+        calories: { type: integer }
+        options:
+          type: array
+          items: { $ref: "#/components/schemas/OptionGroup" }
+        is_sold_out: { type: boolean }
+        monthly_sales: { type: integer }
+        sort: { type: integer }
+        updated_at: { type: string, format: date-time }
+        merchant_name: { type: string }
+        category_name: { type: string }
+
+    Category:
+      type: object
+      required: [id, merchant_id, name, icon, sort, dishes]
+      properties:
+        id: { type: integer, format: int64, description: "0 for the synthetic 其他 group" }
+        merchant_id: { type: integer, format: int64 }
+        name: { type: string }
+        icon: { type: string }
+        sort: { type: integer }
+        dishes:
+          type: array
+          items: { $ref: "#/components/schemas/Dish" }
+
+    UserCoupon:
+      type: object
+      required: [id, coupon_id, title, discount_cents, min_spend_cents, valid_until]
+      properties:
+        id: { type: integer, format: int64, description: User-coupon id (use as user_coupon_id) }
+        coupon_id: { type: integer, format: int64 }
+        title: { type: string }
+        description: { type: string }
+        discount_cents: { type: integer }
+        min_spend_cents: { type: integer }
+        merchant_id: { type: [integer, "null"], format: int64, description: null = valid in every shop }
+        merchant_name: { type: string }
+        valid_until: { type: string, format: date-time }
+        used_at: { type: [string, "null"], format: date-time }
+    CouponOption:
+      allOf:
+        - $ref: "#/components/schemas/UserCoupon"
+        - type: object
+          required: [applicable, reason]
+          properties:
+            applicable: { type: boolean }
+            reason: { type: string, description: Why it cannot be used (empty when applicable) }
+
+    WalletTxn:
+      type: object
+      required: [id, amount_cents, kind, title, created_at]
+      properties:
+        id: { type: integer, format: int64 }
+        amount_cents: { type: integer, description: Negative = payment }
+        kind: { type: string, enum: [pay, refund, topup] }
+        order_id: { type: [integer, "null"], format: int64 }
+        title: { type: string }
+        created_at: { type: string, format: date-time }
+
+    FavoriteState:
+      type: object
+      required: [favorite]
+      properties:
+        favorite: { type: boolean }
+
+    AddToCartInput:
+      type: object
+      required: [dish_id]
+      properties:
+        dish_id: { type: integer, format: int64 }
+        qty: { type: integer, minimum: 1, maximum: 20, default: 1 }
+        options: { $ref: "#/components/schemas/Selection" }
+    CartLine:
+      type: object
+      required: [id, dish_id, merchant_id, name, unit_price_cents, qty, options, options_text, line_total_cents, sold_out, unavailable]
+      properties:
+        id: { type: string, description: Stable line id (dish + options hash) }
+        dish_id: { type: integer, format: int64 }
+        merchant_id: { type: integer, format: int64 }
+        name: { type: string }
+        image: { type: string }
+        unit_price_cents: { type: integer, description: Base price + option deltas (live) }
+        qty: { type: integer }
+        options: { $ref: "#/components/schemas/Selection" }
+        options_text: { type: string, example: 中辣 / 标准 / 加煎蛋 }
+        line_total_cents: { type: integer }
+        sold_out: { type: boolean }
+        unavailable: { type: boolean, description: Dish was deleted }
+        added_at: { type: integer, format: int64, description: Unix ms }
+    CartGroup:
+      type: object
+      required: [merchant_id, merchant_name, lines, count, subtotal_cents]
+      properties:
+        merchant_id: { type: integer, format: int64 }
+        merchant_name: { type: string }
+        merchant_logo: { type: string }
+        location: { type: string }
+        is_open: { type: boolean }
+        wait_minutes: { type: integer }
+        lines:
+          type: array
+          items: { $ref: "#/components/schemas/CartLine" }
+        count: { type: integer }
+        subtotal_cents: { type: integer }
+    Cart:
+      type: object
+      required: [groups, count, total_cents]
+      properties:
+        groups:
+          type: array
+          items: { $ref: "#/components/schemas/CartGroup" }
+        count: { type: integer }
+        total_cents: { type: integer }
+
+    PickupSlot:
+      type: object
+      required: [value, label, hint]
+      properties:
+        value: { type: string, description: '"" = as soon as possible, otherwise RFC 3339' }
+        label: { type: string, example: "12:15" }
+        hint: { type: string }
+    CheckoutPreview:
+      type: object
+      required: [merchant, group, coupons, slots, balance_cents, estimated_wait_minutes, payment_methods]
+      properties:
+        merchant: { $ref: "#/components/schemas/Merchant" }
+        group: { $ref: "#/components/schemas/CartGroup" }
+        coupons:
+          type: array
+          items: { $ref: "#/components/schemas/CouponOption" }
+        best_coupon_id: { type: [integer, "null"], format: int64 }
+        slots:
+          type: array
+          items: { $ref: "#/components/schemas/PickupSlot" }
+        balance_cents: { type: integer }
+        estimated_wait_minutes: { type: integer }
+        payment_methods:
+          type: array
+          items:
+            type: object
+            properties:
+              key: { type: string, enum: [campus_card, qr] }
+              name: { type: string }
+              hint: { type: string }
+    PlaceOrderInput:
+      type: object
+      required: [merchant_id, payment_method]
+      properties:
+        merchant_id: { type: integer, format: int64 }
+        pickup_at: { type: string, description: '"" or omitted = ASAP; else an RFC 3339 slot value (≤ 6h ahead)' }
+        user_coupon_id: { type: [integer, "null"], format: int64 }
+        payment_method: { type: string, enum: [campus_card, qr], description: "qr is a mock 扫码支付" }
+        note: { type: string, maxLength: 60 }
+
+    OrderStatus:
+      type: string
+      enum: [placed, accepted, preparing, ready, completed, rejected, cancelled]
+      description: 已下单 → 已接单 → 制作中 → 待取餐 → 已完成 (or 已拒单 / 已取消, refunded)
+    OrderItem:
+      type: object
+      required: [id, name, unit_price_cents, qty, options, options_text]
+      properties:
+        id: { type: integer, format: int64 }
+        dish_id: { type: [integer, "null"], format: int64 }
+        name: { type: string }
+        image: { type: string }
+        unit_price_cents: { type: integer }
+        qty: { type: integer }
+        options: { $ref: "#/components/schemas/Selection" }
+        options_text: { type: string }
+    OrderEvent:
+      type: object
+      required: [status, label, note, created_at]
+      properties:
+        status: { $ref: "#/components/schemas/OrderStatus" }
+        label: { type: string, example: 制作中 }
+        note: { type: string }
+        created_at: { type: string, format: date-time }
+    Order:
+      type: object
+      required: [id, order_no, user_id, merchant_id, status, status_label, subtotal_cents, discount_cents, total_cents, payment_method, pickup_code, item_count, created_at, items, events, queue_position, queue_total]
+      properties:
+        id: { type: integer, format: int64 }
+        order_no: { type: string, example: CB261207840375 }
+        user_id: { type: integer, format: int64 }
+        merchant_id: { type: integer, format: int64 }
+        status: { $ref: "#/components/schemas/OrderStatus" }
+        status_label: { type: string }
+        subtotal_cents: { type: integer }
+        discount_cents: { type: integer }
+        total_cents: { type: integer }
+        payment_method: { type: string, enum: [campus_card, qr] }
+        paid_at: { type: [string, "null"], format: date-time }
+        pickup_code: { type: string, example: A134 }
+        pickup_at: { type: [string, "null"], format: date-time, description: Scheduled pickup slot }
+        note: { type: string }
+        item_count: { type: integer }
+        estimated_ready_at: { type: [string, "null"], format: date-time }
+        accepted_at: { type: [string, "null"], format: date-time }
+        preparing_at: { type: [string, "null"], format: date-time }
+        ready_at: { type: [string, "null"], format: date-time }
+        completed_at: { type: [string, "null"], format: date-time }
+        rejected_at: { type: [string, "null"], format: date-time }
+        cancelled_at: { type: [string, "null"], format: date-time }
+        reject_reason: { type: string }
+        refunded_cents: { type: integer }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        merchant_name: { type: string }
+        merchant_logo: { type: string }
+        merchant_location: { type: string }
+        merchant_banner: { type: string }
+        user_name: { type: string }
+        user_college: { type: string }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/OrderItem" }
+        events:
+          type: array
+          items: { $ref: "#/components/schemas/OrderEvent" }
+        review:
+          oneOf:
+            - $ref: "#/components/schemas/Review"
+            - type: "null"
+        queue_position: { type: integer, description: "1-based place in the kitchen queue; 0 when not queued" }
+        queue_total: { type: integer }
+
+    ReviewInput:
+      type: object
+      required: [rating]
+      properties:
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        tags: { type: array, items: { type: string }, description: Subset of /api/v1/review-tags }
+        content: { type: string, maxLength: 300 }
+    Review:
+      type: object
+      required: [id, order_id, user_id, merchant_id, rating, tags, content, reply, created_at]
+      properties:
+        id: { type: integer, format: int64 }
+        order_id: { type: integer, format: int64 }
+        user_id: { type: integer, format: int64 }
+        merchant_id: { type: integer, format: int64 }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        tags: { type: array, items: { type: string } }
+        content: { type: string }
+        reply: { type: string, description: Merchant reply ("" if none) }
+        replied_at: { type: [string, "null"], format: date-time }
+        created_at: { type: string, format: date-time }
+        user_name: { type: string }
+        user_avatar: { type: string }
+        items: { type: string, description: "Ordered items, e.g. 宫保鸡丁饭、酸辣土豆丝" }
+    TagCount:
+      type: object
+      required: [tag, count]
+      properties:
+        tag: { type: string }
+        count: { type: integer }
+    ReviewSummary:
+      type: object
+      required: [average, count, distribution, top_tags, unreplied]
+      properties:
+        average: { type: number }
+        count: { type: integer }
+        distribution:
+          type: object
+          description: Star (1–5) → count
+          additionalProperties: { type: integer }
+        top_tags:
+          type: array
+          items: { $ref: "#/components/schemas/TagCount" }
+        unreplied: { type: integer }
+    ReviewList:
+      type: object
+      required: [summary, reviews]
+      properties:
+        summary: { $ref: "#/components/schemas/ReviewSummary" }
+        reviews:
+          type: array
+          items: { $ref: "#/components/schemas/Review" }
+
+    StoreSettings:
+      type: object
+      description: Every field optional (PATCH semantics)
+      properties:
+        is_open: { type: boolean }
+        prep_capacity: { type: integer, minimum: 1, maximum: 20 }
+        avg_prep_minutes: { type: integer, minimum: 1, maximum: 60 }
+        notice: { type: string }
+    DishInput:
+      type: object
+      description: PATCH semantics — omitted fields are unchanged.
+      properties:
+        category_id: { type: integer, format: int64 }
+        name: { type: string }
+        description: { type: string }
+        price_cents: { type: integer, minimum: 1, maximum: 100000 }
+        original_price_cents: { type: integer, description: "-1 clears the strike-through price" }
+        image: { type: string }
+        tags: { type: array, items: { type: string } }
+        spicy: { type: integer, minimum: 0, maximum: 3 }
+        calories: { type: integer }
+        options:
+          type: array
+          items: { $ref: "#/components/schemas/OptionGroup" }
+        is_sold_out: { type: boolean }
+        sort: { type: integer }
+    CategoryInput:
+      type: object
+      properties:
+        name: { type: string }
+        icon: { type: string }
+
+    KPIs:
+      type: object
+      required: [revenue_cents, orders, avg_ticket_cents, avg_prep_minutes, rejected, customers]
+      properties:
+        revenue_cents: { type: integer }
+        orders: { type: integer }
+        avg_ticket_cents: { type: integer }
+        avg_prep_minutes: { type: number }
+        rejected: { type: integer }
+        customers: { type: integer }
+    HourBucket:
+      type: object
+      required: [hour, orders, revenue_cents, yesterday_orders, yesterday_revenue_cents]
+      properties:
+        hour: { type: integer, minimum: 0, maximum: 23 }
+        orders: { type: integer }
+        revenue_cents: { type: integer }
+        yesterday_orders: { type: integer }
+        yesterday_revenue_cents: { type: integer }
+    DayBucket:
+      type: object
+      required: [date, orders, revenue_cents]
+      properties:
+        date: { type: string, format: date }
+        orders: { type: integer }
+        revenue_cents: { type: integer }
+    TopItem:
+      type: object
+      required: [name, image, qty, revenue_cents]
+      properties:
+        name: { type: string }
+        image: { type: string }
+        qty: { type: integer }
+        revenue_cents: { type: integer }
+    Analytics:
+      type: object
+      required: [generated_at, today, yesterday, hourly, daily, top_items, statuses, payments, reviews]
+      properties:
+        generated_at: { type: string, format: date-time }
+        today: { $ref: "#/components/schemas/KPIs" }
+        yesterday: { $ref: "#/components/schemas/KPIs", description: Yesterday up to the same time of day }
+        hourly:
+          type: array
+          minItems: 24
+          maxItems: 24
+          items: { $ref: "#/components/schemas/HourBucket" }
+        daily:
+          type: array
+          description: Last 14 days
+          items: { $ref: "#/components/schemas/DayBucket" }
+        top_items:
+          type: array
+          description: Best sellers of the last 7 days
+          items: { $ref: "#/components/schemas/TopItem" }
+        statuses:
+          type: object
+          description: Today's orders by status
+          additionalProperties: { type: integer }
+        payments:
+          type: object
+          description: Last 7 days by payment method
+          additionalProperties: { type: integer }
+        reviews: { $ref: "#/components/schemas/ReviewSummary" }
+
+    Dependency:
+      type: object
+      required: [name, kind, status, latency_ms]
+      properties:
+        name: { type: string, example: PostgreSQL }
+        kind: { type: string }
+        status: { type: string, enum: [up, down] }
+        latency_ms: { type: number }
+        version: { type: string }
+        error: { type: string }
+        details: { type: object, additionalProperties: true }
+    OpsStatus:
+      type: object
+      required: [service, version, uptime_seconds, dependencies]
+      properties:
+        service: { type: string }
+        version: { type: string }
+        commit: { type: string }
+        go_version: { type: string }
+        hostname: { type: string, description: Pod name in Kubernetes }
+        pid: { type: integer }
+        started_at: { type: string, format: date-time }
+        uptime_seconds: { type: integer }
+        goroutines: { type: integer }
+        heap_alloc_bytes: { type: integer }
+        sys_bytes: { type: integer }
+        gc_cycles: { type: integer }
+        ws_clients: { type: integer, description: WebSocket clients on this replica }
+        draining: { type: boolean }
+        dependencies:
+          type: array
+          items: { $ref: "#/components/schemas/Dependency" }
+
+    AIMessage:
+      type: object
+      required: [role, content]
+      properties:
+        role: { type: string, enum: [user, assistant] }
+        content: { type: string }
+        dish_ids:
+          type: array
+          items: { type: integer, format: int64 }
+          description: Dishes shown as cards in this assistant turn
+    AIChatRequest:
+      type: object
+      required: [messages]
+      properties:
+        messages:
+          type: array
+          minItems: 1
+          description: Conversation so far; the last message must be from the user (last 12 are used)
+          items: { $ref: "#/components/schemas/AIMessage" }
+    DishCard:
+      type: object
+      required: [id, merchant_id, merchant_name, name, price_cents, image, tags, spicy, sold_out, wait_minutes, has_options]
+      properties:
+        id: { type: integer, format: int64 }
+        merchant_id: { type: integer, format: int64 }
+        merchant_name: { type: string }
+        name: { type: string }
+        description: { type: string }
+        price_cents: { type: integer }
+        image: { type: string }
+        tags: { type: array, items: { type: string } }
+        spicy: { type: integer }
+        sold_out: { type: boolean }
+        wait_minutes: { type: integer }
+        reason: { type: string, example: 在预算内 · 符合口味 · 约 6 分钟可取 }
+        has_options: { type: boolean }
+    AIEvent:
+      description: One NDJSON line of the AI stream, discriminated by `type`.
+      oneOf:
+        - title: text
+          type: object
+          required: [type, delta]
+          properties:
+            type: { const: text }
+            delta: { type: string, description: Streamed assistant text }
+        - title: tool
+          type: object
+          required: [type, name, label]
+          properties:
+            type: { const: tool }
+            name: { type: string, enum: [search_menu, recommend, add_to_cart, estimate_wait] }
+            label: { type: string, example: 正在搜索全校菜单 }
+            args: { type: string, description: Raw JSON arguments chosen by the model }
+        - title: dishes
+          type: object
+          required: [type, title, dishes]
+          properties:
+            type: { const: dishes }
+            title: { type: string }
+            dishes:
+              type: array
+              items: { $ref: "#/components/schemas/DishCard" }
+        - title: cart
+          type: object
+          required: [type, dish, qty, cart_count, cart_total_cents]
+          properties:
+            type: { const: cart }
+            dish: { $ref: "#/components/schemas/DishCard" }
+            qty: { type: integer }
+            options_text: { type: string }
+            merchant_id: { type: integer, format: int64 }
+            cart_count: { type: integer }
+            cart_total_cents: { type: integer }
+            shop_subtotal_cents: { type: integer }
+        - title: shops
+          type: object
+          required: [type, shops]
+          properties:
+            type: { const: shops }
+            shops:
+              type: array
+              items: { $ref: "#/components/schemas/Merchant" }
+        - title: error
+          type: object
+          required: [type, message]
+          properties:
+            type: { const: error }
+            message: { type: string, example: AI 助手暂时离线：请确认本地 Ollama 服务已启动 }
+        - title: done
+          type: object
+          required: [type]
+          properties:
+            type: { const: done }
+
+    QueueUpdate:
+      type: object
+      required: [order_id, queue_position, queue_total, estimated_ready_at]
+      properties:
+        order_id: { type: integer, format: int64 }
+        queue_position: { type: integer }
+        queue_total: { type: integer }
+        estimated_ready_at: { type: string, format: date-time }
+    MenuChange:
+      type: object
+      required: [merchant_id]
+      properties:
+        merchant_id: { type: integer, format: int64 }
+        dish: { $ref: "#/components/schemas/Dish" }
+        deleted_id: { type: integer, format: int64 }
+        structure: { type: boolean, description: Categories/order changed — refetch the menu }
+    WSEvent:
+      type: object
+      required: [type, topic, data, ts]
+      properties:
+        type:
+          type: string
+          enum: [hello, order.created, order.updated, queue.updated, shop.updated, menu.updated, cart.updated, wallet.updated, review.created, review.replied, demo.reset]
+        topic: { type: string, description: "broadcast | user:{id} | merchant:{id} | self" }
+        data:
+          description: Payload — see the table on GET /api/v1/ws
+          anyOf:
+            - $ref: "#/components/schemas/Order"
+            - $ref: "#/components/schemas/QueueUpdate"
+            - $ref: "#/components/schemas/Merchant"
+            - $ref: "#/components/schemas/MenuChange"
+            - $ref: "#/components/schemas/Review"
+            - type: object
+              description: hello / cart.updated / wallet.updated / queue.updated (merchant) / demo.reset payloads
+              additionalProperties: true
+        ts: { type: integer, format: int64, description: Unix ms }

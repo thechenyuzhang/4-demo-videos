@@ -1,0 +1,18 @@
+# In-cluster Postgres + Redis for local kind / minikube clusters ONLY.
+# Production should use managed services (e.g. Amazon RDS for PostgreSQL /
+# ElastiCache for Redis, Cloud SQL / Memorystore) and point DATABASE_URL /
+# REDIS_URL in the `campusbite-secrets` Secret at them.
+#   kubectl apply -f deploy/k8s/base/secret.example.yaml   # after editing
+#   kubectl apply -k deploy/k8s/addons/dev-dependencies
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: campusbite
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: campusbite
+      campusbite.io/tier: dev-only
+    includeSelectors: false
+resources:
+  - postgres.yaml
+  - redis.yaml
+  - networkpolicy.yaml

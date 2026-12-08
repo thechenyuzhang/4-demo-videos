@@ -1,0 +1,818 @@
+[
+ {
+  "id": "pneumonia-01",
+  "task": "pneumonia",
+  "file": "pneumonia/pneumonia-01.png",
+  "label": "pneumonia",
+  "label_zh": "肺炎",
+  "severity": "critical",
+  "difficulty": "典型",
+  "test_index": 110,
+  "width": 224,
+  "height": 224,
+  "patient": {
+   "id": "ANON-1036",
+   "sex": "女",
+   "age": "1岁"
+  }
+ },
+ {
+  "id": "pneumonia-02",
+  "task": "pneumonia",
+  "file": "pneumonia/pneumonia-02.png",
+  "label": "pneumonia",
+  "label_zh": "肺炎",
+  "severity": "critical",
+  "difficulty": "典型",
+  "test_index": 269,
+  "width": 224,
+  "height": 224,
+  "patient": {
+   "id": "ANON-1044",
+   "sex": "女",
+   "age": "5岁"
+  }
+ },
+ {
+  "id": "pneumonia-03",
+  "task": "pneumonia",
+  "file": "pneumonia/pneumonia-03.png",
+  "label": "pneumonia",
+  "label_zh": "肺炎",
+  "severity": "critical",
+  "difficulty": "典型",
+  "test_index": 554,
+  "width": 224,
+  "height": 224,
+  "patient": {
+   "id": "ANON-1061",
+   "sex": "女",
+   "age": "3岁"
+  }
+ },
+ {
+  "id": "pneumonia-04",
+  "task": "pneumonia",
+  "file": "pneumonia/pneumonia-04.png",
+  "label": "pneumonia",
+  "label_zh": "肺炎",
+  "severity": "critical",
+  "difficulty": "典型",
+  "test_index": 478,
+  "width": 224,
+  "height": 224,
+  "patient": {
+   "id": "ANON-1071",
+   "sex": "男",
+   "age": "5岁"
+  }
+ },
+ {
+  "id": "pneumonia-05",
+  "task": "pneumonia",
+  "file": "pneumonia/pneumonia-05.png",
+  "label": "pneumonia",
+  "label_zh": "肺炎",
+  "severity": "critical",
+  "difficulty": "典型",
+  "test_index": 597,
+  "width": 224,
+  "height": 224,
+  "patient": {
+   "id": "ANON-1108",
+   "sex": "女",
+   "age": "4岁"
+  }
+ },
+ {
+  "id": "pneumonia-06",
+  "task": "pneumonia",
+  "file": "pneumonia/pneumonia-06.png",
+  "label": "pneumonia",
+  "label_zh": "肺炎",
+  "severity": "critical",
+  "difficulty": "典型",
+  "test_index": 488,
+  "width": 224,
+  "height": 224,
+  "patient": {
+   "id": "ANON-1138",
+   "sex": "女",
+   "age": "3岁"
+  }
+ },
+ {
+  "id": "pneumonia-07",
+  "task": "pneumonia",
+  "file": "pneumonia/pneumonia-07.png",
+  "label": "normal",
+  "label_zh": "正常",
+  "severity": "normal",
+  "difficulty": "典型",
+  "test_index": 483,
+  "width": 224,
+  "height": 224,
+  "patient": {
+   "id": "ANON-1149",
+   "sex": "男",
+   "age": "6岁"
+  }
+ },
+ {
+  "id": "pneumonia-08",
+  "task": "pneumonia",
+  "file": "pneumonia/pneumonia-08.png",
+  "label": "normal",
+  "label_zh": "正常",
+  "severity": "normal",
+  "difficulty": "典型",
+  "test_index": 508,
+  "width": 224,
+  "height": 224,
+  "patient": {
+   "id": "ANON-1155",
+   "sex": "男",
+   "age": "4岁"
+  }
+ },
+ {
+  "id": "pneumonia-09",
+  "task": "pneumonia",
+  "file": "pneumonia/pneumonia-09.png",
+  "label": "normal",
+  "label_zh": "正常",
+  "severity": "normal",
+  "difficulty": "典型",
+  "test_index": 62,
+  "width": 224,
+  "height": 224,
+  "patient": {
+   "id": "ANON-1161",
+   "sex": "男",
+   "age": "3岁"
+  }
+ },
+ {
+  "id": "pneumonia-10",
+  "task": "pneumonia",
+  "file": "pneumonia/pneumonia-10.png",
+  "label": "normal",
+  "label_zh": "正常",
+  "severity": "normal",
+  "difficulty": "典型",
+  "test_index": 60,
+  "width": 224,
+  "height": 224,
+  "patient": {
+   "id": "ANON-1181",
+   "sex": "男",
+   "age": "5岁"
+  }
+ },
+ {
+  "id": "pneumonia-11",
+  "task": "pneumonia",
+  "file": "pneumonia/pneumonia-11.png",
+  "label": "normal",
+  "label_zh": "正常",
+  "severity": "normal",
+  "difficulty": "典型",
+  "test_index": 575,
+  "width": 224,
+  "height": 224,
+  "patient": {
+   "id": "ANON-1204",
+   "sex": "男",
+   "age": "2岁"
+  }
+ },
+ {
+  "id": "pneumonia-12",
+  "task": "pneumonia",
+  "file": "pneumonia/pneumonia-12.png",
+  "label": "pneumonia",
+  "label_zh": "肺炎",
+  "severity": "critical",
+  "difficulty": "疑难",
+  "test_index": 381,
+  "width": 224,
+  "height": 224,
+  "patient": {
+   "id": "ANON-1227",
+   "sex": "女",
+   "age": "5岁"
+  }
+ },
+ {
+  "id": "brain-01",
+  "task": "brain",
+  "file": "brain/brain-01.png",
+  "label": "glioma",
+  "label_zh": "胶质瘤",
+  "severity": "critical",
+  "difficulty": "典型",
+  "test_index": 193,
+  "width": 512,
+  "height": 512,
+  "patient": {
+   "id": "ANON-1236",
+   "sex": "女",
+   "age": "66岁"
+  }
+ },
+ {
+  "id": "brain-02",
+  "task": "brain",
+  "file": "brain/brain-02.png",
+  "label": "glioma",
+  "label_zh": "胶质瘤",
+  "severity": "critical",
+  "difficulty": "典型",
+  "test_index": 267,
+  "width": 512,
+  "height": 512,
+  "patient": {
+   "id": "ANON-1268",
+   "sex": "女",
+   "age": "65岁"
+  }
+ },
+ {
+  "id": "brain-03",
+  "task": "brain",
+  "file": "brain/brain-03.png",
+  "label": "glioma",
+  "label_zh": "胶质瘤",
+  "severity": "critical",
+  "difficulty": "典型",
+  "test_index": 310,
+  "width": 512,
+  "height": 512,
+  "patient": {
+   "id": "ANON-1301",
+   "sex": "女",
+   "age": "34岁"
+  }
+ },
+ {
+  "id": "brain-04",
+  "task": "brain",
+  "file": "brain/brain-04.png",
+  "label": "meningioma",
+  "label_zh": "脑膜瘤",
+  "severity": "warning",
+  "difficulty": "典型",
+  "test_index": 485,
+  "width": 512,
+  "height": 512,
+  "patient": {
+   "id": "ANON-1320",
+   "sex": "男",
+   "age": "44岁"
+  }
+ },
+ {
+  "id": "brain-05",
+  "task": "brain",
+  "file": "brain/brain-05.png",
+  "label": "meningioma",
+  "label_zh": "脑膜瘤",
+  "severity": "warning",
+  "difficulty": "典型",
+  "test_index": 519,
+  "width": 307,
+  "height": 307,
+  "patient": {
+   "id": "ANON-1349",
+   "sex": "女",
+   "age": "49岁"
+  }
+ },
+ {
+  "id": "brain-06",
+  "task": "brain",
+  "file": "brain/brain-06.png",
+  "label": "meningioma",
+  "label_zh": "脑膜瘤",
+  "severity": "warning",
+  "difficulty": "典型",
+  "test_index": 768,
+  "width": 228,
+  "height": 228,
+  "patient": {
+   "id": "ANON-1359",
+   "sex": "女",
+   "age": "19岁"
+  }
+ },
+ {
+  "id": "brain-07",
+  "task": "brain",
+  "file": "brain/brain-07.png",
+  "label": "pituitary",
+  "label_zh": "垂体瘤",
+  "severity": "warning",
+  "difficulty": "典型",
+  "test_index": 1573,
+  "width": 512,
+  "height": 512,
+  "patient": {
+   "id": "ANON-1364",
+   "sex": "女",
+   "age": "66岁"
+  }
+ },
+ {
+  "id": "brain-08",
+  "task": "brain",
+  "file": "brain/brain-08.png",
+  "label": "pituitary",
+  "label_zh": "垂体瘤",
+  "severity": "warning",
+  "difficulty": "典型",
+  "test_index": 1390,
+  "width": 512,
+  "height": 512,
+  "patient": {
+   "id": "ANON-1371",
+   "sex": "女",
+   "age": "72岁"
+  }
+ },
+ {
+  "id": "brain-09",
+  "task": "brain",
+  "file": "brain/brain-09.png",
+  "label": "pituitary",
+  "label_zh": "垂体瘤",
+  "severity": "warning",
+  "difficulty": "典型",
+  "test_index": 1330,
+  "width": 512,
+  "height": 512,
+  "patient": {
+   "id": "ANON-1409",
+   "sex": "女",
+   "age": "28岁"
+  }
+ },
+ {
+  "id": "brain-10",
+  "task": "brain",
+  "file": "brain/brain-10.png",
+  "label": "notumor",
+  "label_zh": "无肿瘤",
+  "severity": "normal",
+  "difficulty": "典型",
+  "test_index": 1011,
+  "width": 300,
+  "height": 300,
+  "patient": {
+   "id": "ANON-1438",
+   "sex": "女",
+   "age": "51岁"
+  }
+ },
+ {
+  "id": "brain-11",
+  "task": "brain",
+  "file": "brain/brain-11.png",
+  "label": "notumor",
+  "label_zh": "无肿瘤",
+  "severity": "normal",
+  "difficulty": "典型",
+  "test_index": 886,
+  "width": 512,
+  "height": 512,
+  "patient": {
+   "id": "ANON-1466",
+   "sex": "女",
+   "age": "49岁"
+  }
+ },
+ {
+  "id": "brain-12",
+  "task": "brain",
+  "file": "brain/brain-12.png",
+  "label": "glioma",
+  "label_zh": "胶质瘤",
+  "severity": "critical",
+  "difficulty": "疑难",
+  "test_index": 265,
+  "width": 512,
+  "height": 512,
+  "patient": {
+   "id": "ANON-1479",
+   "sex": "男",
+   "age": "40岁"
+  }
+ },
+ {
+  "id": "derma-01",
+  "task": "derma",
+  "file": "derma/derma-01.png",
+  "label": "bcc",
+  "label_zh": "基底细胞癌",
+  "severity": "critical",
+  "difficulty": "典型",
+  "test_index": 1607,
+  "width": 128,
+  "height": 128,
+  "patient": {
+   "id": "ANON-1486",
+   "sex": "男",
+   "age": "54岁"
+  }
+ },
+ {
+  "id": "derma-02",
+  "task": "derma",
+  "file": "derma/derma-02.png",
+  "label": "bcc",
+  "label_zh": "基底细胞癌",
+  "severity": "critical",
+  "difficulty": "典型",
+  "test_index": 273,
+  "width": 128,
+  "height": 128,
+  "patient": {
+   "id": "ANON-1499",
+   "sex": "女",
+   "age": "68岁"
+  }
+ },
+ {
+  "id": "derma-03",
+  "task": "derma",
+  "file": "derma/derma-03.png",
+  "label": "mel",
+  "label_zh": "黑色素瘤",
+  "severity": "critical",
+  "difficulty": "典型",
+  "test_index": 1651,
+  "width": 128,
+  "height": 128,
+  "patient": {
+   "id": "ANON-1536",
+   "sex": "女",
+   "age": "56岁"
+  }
+ },
+ {
+  "id": "derma-04",
+  "task": "derma",
+  "file": "derma/derma-04.png",
+  "label": "mel",
+  "label_zh": "黑色素瘤",
+  "severity": "critical",
+  "difficulty": "典型",
+  "test_index": 1138,
+  "width": 128,
+  "height": 128,
+  "patient": {
+   "id": "ANON-1544",
+   "sex": "男",
+   "age": "60岁"
+  }
+ },
+ {
+  "id": "derma-05",
+  "task": "derma",
+  "file": "derma/derma-05.png",
+  "label": "akiec",
+  "label_zh": "光化性角化病/上皮内癌",
+  "severity": "warning",
+  "difficulty": "典型",
+  "test_index": 1887,
+  "width": 128,
+  "height": 128,
+  "patient": {
+   "id": "ANON-1557",
+   "sex": "女",
+   "age": "42岁"
+  }
+ },
+ {
+  "id": "derma-06",
+  "task": "derma",
+  "file": "derma/derma-06.png",
+  "label": "akiec",
+  "label_zh": "光化性角化病/上皮内癌",
+  "severity": "warning",
+  "difficulty": "典型",
+  "test_index": 739,
+  "width": 128,
+  "height": 128,
+  "patient": {
+   "id": "ANON-1566",
+   "sex": "男",
+   "age": "77岁"
+  }
+ },
+ {
+  "id": "derma-07",
+  "task": "derma",
+  "file": "derma/derma-07.png",
+  "label": "bkl",
+  "label_zh": "良性角化样病变",
+  "severity": "benign",
+  "difficulty": "典型",
+  "test_index": 1359,
+  "width": 128,
+  "height": 128,
+  "patient": {
+   "id": "ANON-1574",
+   "sex": "男",
+   "age": "60岁"
+  }
+ },
+ {
+  "id": "derma-08",
+  "task": "derma",
+  "file": "derma/derma-08.png",
+  "label": "bkl",
+  "label_zh": "良性角化样病变",
+  "severity": "benign",
+  "difficulty": "典型",
+  "test_index": 388,
+  "width": 128,
+  "height": 128,
+  "patient": {
+   "id": "ANON-1591",
+   "sex": "男",
+   "age": "56岁"
+  }
+ },
+ {
+  "id": "derma-09",
+  "task": "derma",
+  "file": "derma/derma-09.png",
+  "label": "df",
+  "label_zh": "皮肤纤维瘤",
+  "severity": "benign",
+  "difficulty": "典型",
+  "test_index": 1100,
+  "width": 128,
+  "height": 128,
+  "patient": {
+   "id": "ANON-1611",
+   "sex": "女",
+   "age": "68岁"
+  }
+ },
+ {
+  "id": "derma-10",
+  "task": "derma",
+  "file": "derma/derma-10.png",
+  "label": "vasc",
+  "label_zh": "血管性病变",
+  "severity": "benign",
+  "difficulty": "典型",
+  "test_index": 1376,
+  "width": 128,
+  "height": 128,
+  "patient": {
+   "id": "ANON-1646",
+   "sex": "女",
+   "age": "79岁"
+  }
+ },
+ {
+  "id": "derma-11",
+  "task": "derma",
+  "file": "derma/derma-11.png",
+  "label": "nv",
+  "label_zh": "黑色素细胞痣",
+  "severity": "normal",
+  "difficulty": "典型",
+  "test_index": 1522,
+  "width": 128,
+  "height": 128,
+  "patient": {
+   "id": "ANON-1680",
+   "sex": "女",
+   "age": "67岁"
+  }
+ },
+ {
+  "id": "derma-12",
+  "task": "derma",
+  "file": "derma/derma-12.png",
+  "label": "akiec",
+  "label_zh": "光化性角化病/上皮内癌",
+  "severity": "warning",
+  "difficulty": "疑难",
+  "test_index": 1760,
+  "width": 128,
+  "height": 128,
+  "patient": {
+   "id": "ANON-1706",
+   "sex": "男",
+   "age": "56岁"
+  }
+ },
+ {
+  "id": "blood-01",
+  "task": "blood",
+  "file": "blood/blood-01.png",
+  "label": "erythroblast",
+  "label_zh": "幼红细胞",
+  "severity": "warning",
+  "difficulty": "典型",
+  "test_index": 14,
+  "width": 128,
+  "height": 128,
+  "patient": {
+   "id": "ANON-1740",
+   "sex": "女",
+   "age": "42岁"
+  }
+ },
+ {
+  "id": "blood-02",
+  "task": "blood",
+  "file": "blood/blood-02.png",
+  "label": "erythroblast",
+  "label_zh": "幼红细胞",
+  "severity": "warning",
+  "difficulty": "典型",
+  "test_index": 2412,
+  "width": 128,
+  "height": 128,
+  "patient": {
+   "id": "ANON-1749",
+   "sex": "女",
+   "age": "61岁"
+  }
+ },
+ {
+  "id": "blood-03",
+  "task": "blood",
+  "file": "blood/blood-03.png",
+  "label": "ig",
+  "label_zh": "未成熟粒细胞",
+  "severity": "warning",
+  "difficulty": "典型",
+  "test_index": 3254,
+  "width": 128,
+  "height": 128,
+  "patient": {
+   "id": "ANON-1781",
+   "sex": "女",
+   "age": "60岁"
+  }
+ },
+ {
+  "id": "blood-04",
+  "task": "blood",
+  "file": "blood/blood-04.png",
+  "label": "ig",
+  "label_zh": "未成熟粒细胞",
+  "severity": "warning",
+  "difficulty": "典型",
+  "test_index": 2636,
+  "width": 128,
+  "height": 128,
+  "patient": {
+   "id": "ANON-1814",
+   "sex": "女",
+   "age": "34岁"
+  }
+ },
+ {
+  "id": "blood-05",
+  "task": "blood",
+  "file": "blood/blood-05.png",
+  "label": "basophil",
+  "label_zh": "嗜碱性粒细胞",
+  "severity": "normal",
+  "difficulty": "典型",
+  "test_index": 1230,
+  "width": 128,
+  "height": 128,
+  "patient": {
+   "id": "ANON-1833",
+   "sex": "男",
+   "age": "42岁"
+  }
+ },
+ {
+  "id": "blood-06",
+  "task": "blood",
+  "file": "blood/blood-06.png",
+  "label": "basophil",
+  "label_zh": "嗜碱性粒细胞",
+  "severity": "normal",
+  "difficulty": "典型",
+  "test_index": 3138,
+  "width": 128,
+  "height": 128,
+  "patient": {
+   "id": "ANON-1862",
+   "sex": "女",
+   "age": "47岁"
+  }
+ },
+ {
+  "id": "blood-07",
+  "task": "blood",
+  "file": "blood/blood-07.png",
+  "label": "eosinophil",
+  "label_zh": "嗜酸性粒细胞",
+  "severity": "normal",
+  "difficulty": "典型",
+  "test_index": 2806,
+  "width": 128,
+  "height": 128,
+  "patient": {
+   "id": "ANON-1872",
+   "sex": "女",
+   "age": "21岁"
+  }
+ },
+ {
+  "id": "blood-08",
+  "task": "blood",
+  "file": "blood/blood-08.png",
+  "label": "lymphocyte",
+  "label_zh": "淋巴细胞",
+  "severity": "normal",
+  "difficulty": "典型",
+  "test_index": 330,
+  "width": 128,
+  "height": 128,
+  "patient": {
+   "id": "ANON-1877",
+   "sex": "女",
+   "age": "61岁"
+  }
+ },
+ {
+  "id": "blood-09",
+  "task": "blood",
+  "file": "blood/blood-09.png",
+  "label": "monocyte",
+  "label_zh": "单核细胞",
+  "severity": "normal",
+  "difficulty": "典型",
+  "test_index": 2585,
+  "width": 128,
+  "height": 128,
+  "patient": {
+   "id": "ANON-1884",
+   "sex": "女",
+   "age": "67岁"
+  }
+ },
+ {
+  "id": "blood-10",
+  "task": "blood",
+  "file": "blood/blood-10.png",
+  "label": "neutrophil",
+  "label_zh": "中性粒细胞",
+  "severity": "normal",
+  "difficulty": "典型",
+  "test_index": 627,
+  "width": 128,
+  "height": 128,
+  "patient": {
+   "id": "ANON-1922",
+   "sex": "女",
+   "age": "29岁"
+  }
+ },
+ {
+  "id": "blood-11",
+  "task": "blood",
+  "file": "blood/blood-11.png",
+  "label": "platelet",
+  "label_zh": "血小板",
+  "severity": "normal",
+  "difficulty": "典型",
+  "test_index": 365,
+  "width": 128,
+  "height": 128,
+  "patient": {
+   "id": "ANON-1951",
+   "sex": "女",
+   "age": "49岁"
+  }
+ },
+ {
+  "id": "blood-12",
+  "task": "blood",
+  "file": "blood/blood-12.png",
+  "label": "erythroblast",
+  "label_zh": "幼红细胞",
+  "severity": "warning",
+  "difficulty": "疑难",
+  "test_index": 1219,
+  "width": 128,
+  "height": 128,
+  "patient": {
+   "id": "ANON-1979",
+   "sex": "女",
+   "age": "47岁"
+  }
+ }
+]

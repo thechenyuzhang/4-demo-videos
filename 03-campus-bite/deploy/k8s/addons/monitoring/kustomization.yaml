@@ -1,0 +1,8 @@
+# Optional: Prometheus Operator integration (requires monitoring.coreos.com CRDs).
+#   kubectl apply -k deploy/k8s/addons/monitoring
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: campusbite
+resources:
+  - servicemonitor.yaml
+  - prometheusrule.yaml

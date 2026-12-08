@@ -1,0 +1,83 @@
+server:
+  port: ${LUMEN_API_PORT:4201}
+  shutdown: graceful
+  compression:
+    enabled: true
+    mime-types: application/json,text/plain,application/javascript
+
+lumen:
+  data-dir: ${LUMEN_DATA_DIR:../data}
+  arxiv:
+    api-url: https://export.arxiv.org/api/query
+    pdf-url: https://arxiv.org/pdf/
+    min-interval: 3s
+  agent:
+    max-steps: 6
+    num-predict: 900
+  rag:
+    top-k: 5
+    chunk-tokens: 320
+    chunk-overlap: 40
+
+spring:
+  application:
+    name: lumen-research
+  threads:
+    virtual:
+      enabled: false
+  datasource:
+    url: jdbc:h2:file:${lumen.data-dir}/db/lumen;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: ""
+  sql:
+    init:
+      mode: always
+  servlet:
+    multipart:
+      max-file-size: 80MB
+      max-request-size: 80MB
+  mvc:
+    async:
+      request-timeout: -1
+  ai:
+    retry:
+      max-attempts: 2
+      backoff:
+        initial-interval: 500ms
+        multiplier: 2
+        max-interval: 2s
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      init:
+        pull-model-strategy: never
+      chat:
+        model: ${LUMEN_CHAT_MODEL:qwen3:4b-instruct-8k}
+        temperature: 0.3
+        num-ctx: 8192
+        keep-alive: 30m
+      embedding:
+        model: ${LUMEN_EMBED_MODEL:qwen3-embedding:0.6b}
+        keep-alive: 30m
+    session:
+      repository:
+        jdbc:
+          initialize-schema: always
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    root: INFO
+    dev.lumen: INFO
+    org.springframework.ai.vectorstore.SimpleVectorStore: WARN
+    org.springframework.ai.reader.pdf: WARN
+    org.springframework.ai.transformer: WARN
+    org.apache.pdfbox: ERROR
+    org.apache.fontbox: ERROR

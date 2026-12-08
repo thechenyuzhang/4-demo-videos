@@ -1,0 +1,27 @@
+# helm test <release> — checks the API is ready (Postgres + Redis reachable).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "campusbite.fullname" . }}-test-readyz
+  labels:
+    {{- include "campusbite.labels" . | nindent 4 }}
+    app.kubernetes.io/component: test
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  securityContext:
+    {{- toYaml .Values.podSecurityContext | nindent 4 }}
+    runAsUser: 65532
+  containers:
+    - name: wget
+      image: busybox:1.37
+      command: ["wget", "-qO-", "http://{{ include "campusbite.fullname" . }}-api/readyz"]
+      resources:
+        limits:
+          cpu: 100m
+          memory: 32Mi
+      securityContext:
+        {{- toYaml .Values.containerSecurityContext | nindent 8 }}

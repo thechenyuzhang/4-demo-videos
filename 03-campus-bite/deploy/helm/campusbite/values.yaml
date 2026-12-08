@@ -1,0 +1,151 @@
+# Default values for the CampusBite chart.
+# Production overrides live in values-production.yaml.
+
+global:
+  imageRegistry: ghcr.io/campusbite
+  imagePullSecrets: []
+
+image:
+  pullPolicy: IfNotPresent
+  # Defaults to .Chart.AppVersion when empty.
+  tag: ""
+
+# ---------------------------------------------------------------------------
+# Secrets: by default the chart expects an existing Secret (recommended —
+# External Secrets / Sealed Secrets) with keys DATABASE_URL, REDIS_URL,
+# JWT_SECRET, ADMIN_TOKEN. Setting secret.create=true renders
+# "<release>-campusbite-secrets" from secret.values instead (dev only).
+# ---------------------------------------------------------------------------
+existingSecret: campusbite-secrets
+secret:
+  create: false
+  values:
+    DATABASE_URL: ""
+    REDIS_URL: ""
+    JWT_SECRET: ""
+    ADMIN_TOKEN: ""
+
+# Non-secret API configuration (rendered into a ConfigMap).
+config:
+  CORS_ORIGINS: "https://merchant.campusbite.example.com,https://m.campusbite.example.com"
+  OLLAMA_BASE_URL: "http://ollama:11434"
+  OLLAMA_MODEL: "qwen3:4b-instruct-8k"
+  AI_MAX_STEPS: "5"
+  DEMO_MODE: "false"
+  LOG_LEVEL: "info"
+  TZ: "Asia/Shanghai"
+  JWT_TTL: "168h"
+  SHUTDOWN_DRAIN_DELAY: "5s"
+  SHUTDOWN_TIMEOUT: "20s"
+
+api:
+  name: api
+  image:
+    repository: campusbite-api
+    tag: ""
+  replicaCount: 2
+  port: 4302
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+  pdb:
+    enabled: true
+    minAvailable: 1
+  terminationGracePeriodSeconds: 35
+  preStopSleepSeconds: 3
+  podAnnotations: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+# Schema migrations. mode "hook" runs a pre-install/pre-upgrade Job;
+# mode "initContainer" runs them in every API pod (advisory-lock protected).
+migrations:
+  mode: hook
+  backoffLimit: 3
+  activeDeadlineSeconds: 300
+
+web:
+  merchant:
+    enabled: true
+    image:
+      repository: campusbite-merchant
+      tag: ""
+    replicaCount: 2
+    resources:
+      requests:
+        cpu: 20m
+        memory: 32Mi
+      limits:
+        cpu: 250m
+        memory: 128Mi
+  mobile:
+    enabled: true
+    image:
+      repository: campusbite-mobile-web
+      tag: ""
+    replicaCount: 2
+    resources:
+      requests:
+        cpu: 20m
+        memory: 32Mi
+      limits:
+        cpu: 250m
+        memory: 128Mi
+  # Rendered into /config.js of both web apps at container start.
+  apiUrl: "https://api.campusbite.example.com"
+  pdb:
+    enabled: true
+    minAvailable: 1
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "2m"
+  # Extra annotations for the realtime Ingress (/api/v1/ws, /api/v1/ai/chat).
+  realtimeAnnotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+  hosts:
+    api: api.campusbite.example.com
+    merchant: merchant.campusbite.example.com
+    mobile: m.campusbite.example.com
+  tls:
+    enabled: true
+    secretName: campusbite-tls
+
+networkPolicy:
+  enabled: true
+  ingressNamespace: ingress-nginx
+  monitoringNamespace: monitoring
+
+serviceMonitor:
+  enabled: false
+  interval: 15s
+  labels:
+    release: kube-prometheus-stack
+
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]

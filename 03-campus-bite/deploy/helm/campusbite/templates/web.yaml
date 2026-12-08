@@ -1,0 +1,114 @@
+{{- $fullname := include "campusbite.fullname" . -}}
+{{- range $key, $app := .Values.web }}
+{{- if and (kindIs "map" $app) (hasKey $app "image") $app.enabled }}
+{{- $component := printf "web-%s" $key }}
+{{- $sel := dict "ctx" $ "component" $component }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $fullname }}-{{ $component }}
+  labels:
+    {{- include "campusbite.commonLabels" $ | nindent 4 }}
+    {{- include "campusbite.selectorLabels" $sel | nindent 4 }}
+    app.kubernetes.io/component: web
+spec:
+  replicas: {{ $app.replicaCount }}
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      {{- include "campusbite.selectorLabels" $sel | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "campusbite.commonLabels" $ | nindent 8 }}
+        {{- include "campusbite.selectorLabels" $sel | nindent 8 }}
+        app.kubernetes.io/component: web
+      annotations:
+        checksum/config: {{ $.Values.web.apiUrl | sha256sum }}
+    spec:
+      serviceAccountName: {{ $fullname }}
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 15
+      {{- with $.Values.global.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- toYaml $.Values.podSecurityContext | nindent 8 }}
+        runAsUser: 101
+        runAsGroup: 101
+      containers:
+        - name: web
+          image: {{ include "campusbite.image" (dict "ctx" $ "image" $app.image) }}
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: {{ $fullname }}-web-config
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 3
+          resources:
+            {{- toYaml $app.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml $.Values.containerSecurityContext | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: nginx-cache
+              mountPath: /var/cache/nginx
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 32Mi
+        - name: nginx-cache
+          emptyDir:
+            sizeLimit: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $fullname }}-{{ $component }}
+  labels:
+    {{- include "campusbite.commonLabels" $ | nindent 4 }}
+    {{- include "campusbite.selectorLabels" $sel | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "campusbite.selectorLabels" $sel | nindent 4 }}
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
+{{- if $.Values.web.pdb.enabled }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $fullname }}-{{ $component }}
+  labels:
+    {{- include "campusbite.labels" $ | nindent 4 }}
+spec:
+  minAvailable: {{ $.Values.web.pdb.minAvailable }}
+  selector:
+    matchLabels:
+      {{- include "campusbite.selectorLabels" $sel | nindent 6 }}
+{{- end }}
+{{- end }}
+{{- end }}

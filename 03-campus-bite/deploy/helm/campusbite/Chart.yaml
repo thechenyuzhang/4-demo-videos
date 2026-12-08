@@ -1,0 +1,11 @@
+apiVersion: v2
+name: campusbite
+description: 食刻 CampusBite — cloud-native campus food ordering (Go API + merchant console + student web app)
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+kubeVersion: ">=1.29.0-0"
+keywords: [food-ordering, go, websocket, redis, postgres, ollama]
+home: https://github.com/campusbite/campusbite
+maintainers:
+  - name: CampusBite Team

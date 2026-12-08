@@ -1,0 +1,16 @@
+{
+ "task": "pneumonia",
+ "points": 624,
+ "dim": 512,
+ "tile": 64,
+ "cols": 40,
+ "umap": {
+  "n_neighbors": 20,
+  "min_dist": 0.15,
+  "metric": "cosine",
+  "random_state": 42
+ },
+ "knn10_acc": 0.9696,
+ "subset_of_test": 624,
+ "projection": "kNN barycentric projection onto the fitted UMAP layout (k=10, cosine)"
+}

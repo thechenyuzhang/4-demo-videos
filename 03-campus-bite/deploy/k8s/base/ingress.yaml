@@ -1,0 +1,89 @@
+# Public entrypoints (ingress-nginx + cert-manager).
+# Two Ingress objects for the API host: realtime/streaming paths get long
+# timeouts and response buffering disabled; everything else uses defaults.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: campusbite
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "2m"
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - api.campusbite.example.com
+        - merchant.campusbite.example.com
+        - m.campusbite.example.com
+      secretName: campusbite-tls
+  rules:
+    - host: api.campusbite.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: campusbite-api
+                port:
+                  name: http
+    - host: merchant.campusbite.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: campusbite-merchant
+                port:
+                  name: http
+    - host: m.campusbite.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: campusbite-mobile-web
+                port:
+                  name: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: campusbite-api-realtime
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    # WebSocket order board / order tracking: keep idle connections open
+    # (the API pings every 25s), and stream AI NDJSON tokens unbuffered.
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-http-version: "1.1"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - api.campusbite.example.com
+      secretName: campusbite-tls
+  rules:
+    - host: api.campusbite.example.com
+      http:
+        paths:
+          - path: /api/v1/ws
+            pathType: Exact
+            backend:
+              service:
+                name: campusbite-api
+                port:
+                  name: http
+          - path: /api/v1/ai/chat
+            pathType: Exact
+            backend:
+              service:
+                name: campusbite-api
+                port:
+                  name: http

@@ -1,0 +1,5 @@
+.logs/
+.tools/
+apps/*/dist/
+apps/mobile/.expo/
+apps/mobile/web-build/

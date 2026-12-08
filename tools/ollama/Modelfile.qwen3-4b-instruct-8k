@@ -1,0 +1,6 @@
+# qwen3:4b-instruct with an 8K context window.
+# Recent Ollama versions size the default context from free VRAM (256K on a 64 GB Mac), which turns a
+# 4B model into a ~42 GB KV-cache allocation. The OpenAI-compatible /v1 endpoint cannot pass num_ctx,
+# so the cap lives in the model itself. Same weights, no extra disk.
+FROM qwen3:4b-instruct
+PARAMETER num_ctx 8192

@@ -1,0 +1,10 @@
+# keep the build context small; only Go sources + embedded assets are needed
+.git
+**/.DS_Store
+*.log
+*.test
+*.out
+coverage*
+bin/
+Dockerfile
+.dockerignore

@@ -1,0 +1,224 @@
+{
+  "merchants": [
+    {
+      "slug": "chuanxiang", "name": "一食堂川湘窗口", "category": "canteen", "letter": "A", "logo": "🌶️",
+      "location": "一食堂 2F · 08 号窗口", "description": "现炒现卖的川湘家常味，锅气十足，米饭杀手",
+      "notice": "午市 11:30–12:30 出餐高峰，建议提前预约取餐时间～", "tags": ["现炒", "下饭", "午市热门"],
+      "distance_m": 120, "open_time": "10:30", "close_time": "20:30", "prep_capacity": 3, "avg_prep_minutes": 7, "daily_orders": 46,
+      "banner_prompt": "busy Chinese university canteen stir-fry station, chef tossing wok with big flames, plates of spicy Sichuan dishes on the counter, warm light, appetizing food photography",
+      "categories": [
+        {"name": "招牌小炒", "icon": "🔥", "dishes": [
+          {"slug": "mala-xiangguo", "name": "麻辣香锅（单人份）", "desc": "午餐肉、虾滑、藕片、土豆与宽粉，麻辣鲜香一锅端", "price": 26, "orig": 32, "spicy": 3, "cal": 980, "tags": ["招牌", "午市爆款"], "options": ["spicy_hot", "size_big6"],
+           "prompt": "Sichuan mala xiang guo, spicy dry pot stir-fry with lotus root slices, luncheon meat, shrimp balls, potato, dried red chilies and sesame in a wide bowl"},
+          {"slug": "xiaochao-huangniurou", "name": "小炒黄牛肉", "desc": "湘式现炒黄牛肉，小米辣配香菜，镬气十足", "price": 24, "spicy": 2, "cal": 620, "tags": ["招牌"], "options": ["spicy", "rice"],
+           "prompt": "Hunan style stir-fried sliced beef with green and red chili peppers and fresh cilantro on a white plate"},
+          {"slug": "shuizhu-niurou", "name": "水煮牛肉", "desc": "嫩滑牛肉片铺满豆芽青菜，热油泼上辣椒花椒", "price": 28, "spicy": 3, "cal": 760, "tags": ["麻辣"], "options": ["spicy_hot", "rice"],
+           "prompt": "Sichuan boiled beef slices in fiery red chili oil with bean sprouts, scattered dried chilies and Sichuan peppercorns in a large bowl"}
+        ]},
+        {"name": "盖浇饭", "icon": "🍚", "dishes": [
+          {"slug": "gongbao-jiding", "name": "宫保鸡丁饭", "desc": "鸡腿肉丁配脆花生，甜辣微麻的经典下饭菜", "price": 16, "spicy": 1, "cal": 720, "tags": ["经典"], "options": ["spicy", "size_big3", "rice_extras"],
+           "prompt": "Kung Pao chicken with peanuts, dried chilies and scallions served over steamed rice in a bowl"},
+          {"slug": "yuxiang-rousi", "name": "鱼香肉丝饭", "desc": "酸甜咸鲜的鱼香汁裹着肉丝、木耳与笋丝", "price": 15, "spicy": 1, "cal": 690, "tags": ["经典"], "options": ["spicy", "size_big3", "rice_extras"],
+           "prompt": "Yu Xiang shredded pork with wood ear mushrooms and bamboo shoots in glossy sweet and sour sauce over rice"},
+          {"slug": "huiguorou", "name": "回锅肉盖饭", "desc": "二刀肉配蒜苗与郫县豆瓣爆炒，肥而不腻", "price": 17, "spicy": 2, "cal": 820, "tags": [], "options": ["spicy", "size_big3", "rice_extras"],
+           "prompt": "Sichuan twice-cooked pork belly slices with green garlic leeks and chili bean paste over steamed rice"},
+          {"slug": "mapo-doufu", "name": "麻婆豆腐饭", "desc": "嫩豆腐配牛肉末，麻、辣、烫、鲜、香", "price": 13, "spicy": 2, "cal": 610, "tags": ["性价比"], "options": ["spicy", "size_big3", "rice_extras"],
+           "prompt": "Mapo tofu with minced beef in red chili sauce sprinkled with Sichuan pepper and scallions next to steamed rice"},
+          {"slug": "fanqie-chaodan", "name": "番茄炒蛋盖饭", "desc": "酸甜番茄配嫩滑鸡蛋，不吃辣也超下饭", "price": 12, "spicy": 0, "cal": 560, "tags": ["素食", "不辣"], "options": ["size_big3", "rice_extras"],
+           "prompt": "Chinese tomato and scrambled egg stir-fry with glossy sauce over steamed white rice in a ceramic bowl"}
+        ]},
+        {"name": "素菜小碟", "icon": "🥬", "dishes": [
+          {"slug": "suanla-tudousi", "name": "酸辣土豆丝", "desc": "脆爽土豆丝，醋香微辣，开胃小菜", "price": 8, "spicy": 1, "cal": 260, "tags": ["素食", "小菜"], "options": [],
+           "prompt": "Chinese hot and sour shredded potato stir-fry with dried chilies on a small plate"},
+          {"slug": "qingchao-shishu", "name": "蒜蓉时蔬", "desc": "当季青菜蒜蓉清炒，清爽解腻", "price": 9, "spicy": 0, "cal": 180, "tags": ["素食", "低脂"], "options": [],
+           "prompt": "stir-fried green bok choy with minced garlic, glossy and fresh, on a small white plate"}
+        ]}
+      ]
+    },
+    {
+      "slug": "mianshi", "name": "二食堂面食坊", "category": "noodles", "letter": "B", "logo": "🍜",
+      "location": "二食堂 1F · 面食档口", "description": "手工现拉面条，牛骨熬汤 8 小时，碗碗都是满满一大碗",
+      "notice": "面条现拉现煮，汤可免费续～", "tags": ["手工面", "汤鲜", "量大"],
+      "distance_m": 260, "open_time": "06:30", "close_time": "21:00", "prep_capacity": 4, "avg_prep_minutes": 6, "daily_orders": 54,
+      "banner_prompt": "Chinese noodle shop counter with a chef pulling hand-made noodles, steaming bowls of beef noodle soup, cozy warm light, appetizing food photography",
+      "categories": [
+        {"name": "招牌汤面", "icon": "🍜", "dishes": [
+          {"slug": "lanzhou-lamian", "name": "兰州牛肉拉面", "desc": "一清二白三红四绿，牛骨清汤配手工拉面", "price": 15, "spicy": 1, "cal": 640, "tags": ["招牌"], "options": ["noodle_shape", "chili_oil", "noodle_extras"],
+           "prompt": "Lanzhou hand-pulled beef noodle soup with clear broth, sliced beef, red chili oil, white radish and green cilantro in a big bowl"},
+          {"slug": "hongshao-niuroumian", "name": "红烧牛肉面", "desc": "大块红烧牛腱子，浓郁酱香汤底", "price": 18, "spicy": 1, "cal": 780, "tags": ["招牌", "量大"], "options": ["chili_oil", "noodle_extras"],
+           "prompt": "Taiwanese braised beef noodle soup with thick beef shank chunks, bok choy and rich dark broth in a big bowl"},
+          {"slug": "xihongshi-jidanmian", "name": "西红柿鸡蛋面", "desc": "番茄熬出的酸甜汤底，配嫩炒鸡蛋", "price": 13, "spicy": 0, "cal": 560, "tags": ["素食", "暖胃"], "options": ["noodle_extras"],
+           "prompt": "tomato and egg noodle soup with fluffy scrambled eggs and scallions in a ceramic bowl"},
+          {"slug": "suancaiyu-mixian", "name": "酸菜鱼米线", "desc": "老坛酸菜配嫩滑鱼片，酸辣开胃", "price": 19, "spicy": 2, "cal": 650, "tags": [], "options": ["chili_oil", "noodle_extras"],
+           "prompt": "Chinese pickled cabbage fish rice noodle soup with tender white fish slices and red chilies in a bowl"}
+        ]},
+        {"name": "拌面", "icon": "🥢", "dishes": [
+          {"slug": "youpo-chemian", "name": "油泼扯面", "desc": "宽面扯得劲道，热油一泼满屋香", "price": 14, "spicy": 2, "cal": 720, "tags": ["陕西风味"], "options": ["chili_oil", "noodle_extras"],
+           "prompt": "Shaanxi biangbiang wide noodles with chili flakes sizzled in hot oil, garlic, bok choy in a bowl"},
+          {"slug": "zhajiangmian", "name": "老北京炸酱面", "desc": "黄酱炸肉丁，配黄瓜丝与豆芽", "price": 14, "spicy": 0, "cal": 690, "tags": [], "options": ["noodle_extras"],
+           "prompt": "Beijing zhajiangmian noodles topped with dark soybean pork sauce, julienned cucumber and bean sprouts"},
+          {"slug": "congyou-banmian", "name": "葱油拌面", "desc": "小葱慢熬葱油，简单却最治愈", "price": 10, "spicy": 0, "cal": 520, "tags": ["素食", "性价比"], "options": ["noodle_extras"],
+           "prompt": "Shanghai scallion oil noodles with crispy fried scallions, glossy soy sauce, in a bowl"}
+        ]},
+        {"name": "面点", "icon": "🥟", "dishes": [
+          {"slug": "xiaolongbao", "name": "鲜肉小笼包（8只）", "desc": "薄皮多汁，一口爆汁", "price": 12, "spicy": 0, "cal": 480, "tags": ["早餐"], "options": [],
+           "prompt": "steamed pork soup dumplings xiaolongbao in a bamboo steamer with ginger vinegar"},
+          {"slug": "jiucai-shuijiao", "name": "韭菜猪肉水饺", "desc": "现包现煮，蘸醋更香", "price": 15, "spicy": 0, "cal": 560, "tags": [], "options": ["dumpling_count"],
+           "prompt": "boiled Chinese pork and chive dumplings on a plate with black vinegar dipping sauce"},
+          {"slug": "roujiamo", "name": "腊汁肉夹馍", "desc": "腊汁肉肥瘦相间，白吉馍外酥里软", "price": 9, "spicy": 0, "cal": 450, "tags": ["陕西风味"], "options": [],
+           "prompt": "Chinese roujiamo burger, crispy flatbread stuffed with chopped braised pork and green pepper"}
+        ]}
+      ]
+    },
+    {
+      "slug": "qingzhen", "name": "清真餐厅", "category": "halal", "letter": "C", "logo": "🥙",
+      "location": "清真餐厅 1F（东门旁）", "description": "正宗西北风味，牛羊肉每日新鲜到店",
+      "notice": "本店为清真餐厅，请勿携带非清真食品入内", "tags": ["清真", "西北风味", "牛羊肉"],
+      "distance_m": 380, "open_time": "07:00", "close_time": "20:30", "prep_capacity": 3, "avg_prep_minutes": 8, "daily_orders": 34,
+      "banner_prompt": "Northwest Chinese halal restaurant table with big plate chicken, lamb skewers, hand-pulled noodles and flatbread, warm rustic light, appetizing food photography",
+      "categories": [
+        {"name": "招牌硬菜", "icon": "🐑", "dishes": [
+          {"slug": "dapanji-banmian", "name": "大盘鸡拌面", "desc": "新疆大盘鸡配土豆青椒，汤汁拌皮带面", "price": 26, "spicy": 2, "cal": 920, "tags": ["招牌", "量大"], "options": ["spicy", "size_big6"],
+           "prompt": "Xinjiang big plate chicken stew with potatoes, green peppers and wide belt noodles on a large plate"},
+          {"slug": "yangrou-paomo", "name": "羊肉泡馍", "desc": "手掰馍块浸在浓郁羊汤里，配糖蒜与辣酱", "price": 24, "spicy": 0, "cal": 780, "tags": ["暖胃"], "options": [],
+           "prompt": "Xi'an lamb soup with torn flatbread pieces, sliced lamb, glass noodles and cilantro in a big bowl"},
+          {"slug": "jiaomaji", "name": "椒麻鸡", "desc": "凉拌鸡肉配青花椒与洋葱，麻香爽口", "price": 20, "spicy": 2, "cal": 520, "tags": ["高蛋白"], "options": ["spicy"],
+           "prompt": "Xinjiang cold numbing chicken with green Sichuan peppercorns, red onion and chili oil on a plate"}
+        ]},
+        {"name": "饭类", "icon": "🍚", "dishes": [
+          {"slug": "shouzhuafan", "name": "新疆手抓饭", "desc": "羊肉胡萝卜焖饭，油润喷香", "price": 22, "spicy": 0, "cal": 860, "tags": ["招牌"], "options": ["size_big6"],
+           "prompt": "Xinjiang polo pilaf rice with tender lamb chunks, yellow carrots and raisins in a large dish"},
+          {"slug": "ziran-yangrou", "name": "孜然羊肉盖饭", "desc": "孜然辣椒爆炒羊肉片，香到邻桌回头", "price": 21, "spicy": 2, "cal": 780, "tags": [], "options": ["spicy", "size_big3"],
+           "prompt": "cumin lamb stir-fry with red chilies and onions over steamed rice in a bowl"},
+          {"slug": "fanqie-niunan", "name": "番茄牛腩饭", "desc": "番茄慢炖牛腩，酸甜软烂", "price": 22, "spicy": 0, "cal": 720, "tags": ["高蛋白", "不辣"], "options": ["size_big3"],
+           "prompt": "tomato braised beef brisket stew over steamed rice in a bowl, rich red sauce"},
+          {"slug": "xinjiang-chaomifen", "name": "新疆炒米粉", "desc": "粗米粉大火爆炒，辣得过瘾", "price": 18, "spicy": 3, "cal": 740, "tags": ["麻辣"], "options": ["spicy_hot"],
+           "prompt": "Xinjiang fried thick rice noodles in spicy red sauce with chicken and green peppers on a plate"},
+          {"slug": "guoyourou-banmian", "name": "过油肉拌面", "desc": "牛肉片配青红椒木耳爆炒，浇在劲道拉条子上", "price": 21, "spicy": 1, "cal": 820, "tags": [], "options": ["spicy"],
+           "prompt": "Xinjiang laghman hand-pulled noodles topped with stir-fried beef, bell peppers, tomatoes and wood ear mushrooms"}
+        ]},
+        {"name": "小吃饮品", "icon": "🥛", "dishes": [
+          {"slug": "kaobaozi", "name": "牛肉烤包子（2个）", "desc": "馕坑烤制，薄皮包着鲜嫩牛肉洋葱", "price": 10, "spicy": 0, "cal": 520, "tags": ["小吃"], "options": [],
+           "prompt": "Xinjiang samsa baked buns, golden crispy pastry filled with beef and onion, on a wooden board"},
+          {"slug": "lao-suannai", "name": "手工老酸奶", "desc": "浓稠手工老酸奶，解辣神器", "price": 6, "spicy": 0, "cal": 180, "tags": ["甜品", "饮品"], "options": [],
+           "prompt": "thick homemade Chinese yogurt in a small glass jar with a spoon, creamy white"}
+        ]}
+      ]
+    },
+    {
+      "slug": "greenbowl", "name": "轻食沙拉 Green Bowl", "category": "light", "letter": "D", "logo": "🥗",
+      "location": "图书馆负一楼 · 轻食区", "description": "低卡高蛋白，健身党和期末党的能量补给站",
+      "notice": "所有酱汁均可换成低脂酸奶酱～", "tags": ["低脂", "高蛋白", "健身餐"],
+      "distance_m": 450, "open_time": "08:00", "close_time": "21:00", "prep_capacity": 2, "avg_prep_minutes": 5, "daily_orders": 28,
+      "banner_prompt": "bright modern salad bar with colorful poke bowls, avocado, salmon, quinoa and fresh greens on a light wooden counter, natural daylight, food photography",
+      "categories": [
+        {"name": "沙拉碗", "icon": "🥗", "dishes": [
+          {"slug": "niuyouguo-jixiong", "name": "牛油果鸡胸沙拉", "desc": "香煎鸡胸、牛油果、羽衣甘蓝与藜麦", "price": 28, "spicy": 0, "cal": 460, "tags": ["招牌", "低脂", "高蛋白"], "options": ["dressing", "protein"],
+           "prompt": "avocado grilled chicken breast salad bowl with kale, quinoa, cherry tomatoes, top view"},
+          {"slug": "limai-nengliang", "name": "藜麦能量碗", "desc": "三色藜麦、鹰嘴豆、烤南瓜与溏心蛋", "price": 26, "spicy": 0, "cal": 520, "tags": ["素食", "低脂"], "options": ["dressing", "protein"],
+           "prompt": "quinoa buddha bowl with chickpeas, roasted pumpkin, soft boiled egg and greens, top view"},
+          {"slug": "kaisa-shala", "name": "经典凯撒沙拉", "desc": "罗马生菜、帕玛森芝士与全麦面包丁", "price": 22, "spicy": 0, "cal": 390, "tags": ["素食"], "options": ["dressing", "protein"],
+           "prompt": "classic caesar salad with romaine lettuce, parmesan shavings and croutons in a bowl"}
+        ]},
+        {"name": "能量饭", "icon": "🍱", "dishes": [
+          {"slug": "sanwenyu-poke", "name": "烟熏三文鱼波奇饭", "desc": "烟熏三文鱼、毛豆、海苔与寿司饭", "price": 34, "spicy": 0, "cal": 610, "tags": ["高蛋白", "招牌"], "options": ["protein"],
+           "prompt": "smoked salmon poke bowl with edamame, seaweed, cucumber, avocado and sushi rice, top view"},
+          {"slug": "zhaoshao-jitui", "name": "照烧鸡腿糙米饭", "desc": "照烧去皮鸡腿配糙米与西兰花", "price": 25, "spicy": 0, "cal": 580, "tags": ["高蛋白"], "options": ["protein"],
+           "prompt": "teriyaki chicken thigh rice bowl with brown rice, steamed broccoli and sesame seeds"},
+          {"slug": "heijiao-niurou", "name": "黑椒牛肉能量碗", "desc": "黑椒牛肉粒、烤红薯与羽衣甘蓝", "price": 30, "spicy": 1, "cal": 560, "tags": ["高蛋白"], "options": ["protein"],
+           "prompt": "black pepper beef cubes power bowl with roasted sweet potato and kale, top view"},
+          {"slug": "hefeng-qiaomai", "name": "和风荞麦冷面", "desc": "荞麦面配溏心蛋、海苔与和风汁", "price": 20, "spicy": 0, "cal": 430, "tags": ["低脂", "素食"], "options": [],
+           "prompt": "Japanese cold soba noodles with soft boiled egg, nori strips and dipping sauce"},
+          {"slug": "jinqiangyu-sanmingzhi", "name": "全麦金枪鱼三明治", "desc": "全麦吐司夹金枪鱼、玉米与生菜", "price": 18, "spicy": 0, "cal": 420, "tags": ["高蛋白"], "options": [],
+           "prompt": "whole wheat tuna sandwich cut in half with lettuce and sweet corn on a board"}
+        ]},
+        {"name": "轻饮", "icon": "🥤", "dishes": [
+          {"slug": "xila-suannai", "name": "希腊酸奶水果杯", "desc": "无糖希腊酸奶、蓝莓、香蕉与燕麦脆", "price": 15, "spicy": 0, "cal": 260, "tags": ["低脂", "素食"], "options": [],
+           "prompt": "greek yogurt parfait cup with blueberries, banana slices and granola"},
+          {"slug": "xianzha-chengzhi", "name": "鲜榨橙汁", "desc": "现榨，不加一滴水", "price": 12, "spicy": 0, "cal": 150, "tags": ["饮品", "低脂"], "options": [],
+           "prompt": "fresh squeezed orange juice in a tall glass with orange slices"}
+        ]}
+      ]
+    },
+    {
+      "slug": "siplab", "name": "茶咖小站 Sip Lab", "category": "drinks", "letter": "E", "logo": "🧋",
+      "location": "学生活动中心 1F", "description": "现萃咖啡与鲜果茶，自习续命必备",
+      "notice": "自带杯立减 1 元 · 第二杯半价活动进行中", "tags": ["现萃", "鲜果", "第二杯半价"],
+      "distance_m": 300, "open_time": "08:00", "close_time": "22:30", "prep_capacity": 5, "avg_prep_minutes": 4, "daily_orders": 62,
+      "banner_prompt": "trendy bubble tea and coffee shop counter with colorful fruit teas, milk tea with tapioca pearls and iced latte, soft pastel light, product photography",
+      "categories": [
+        {"name": "招牌奶茶", "icon": "🧋", "dishes": [
+          {"slug": "zhenzhu-naicha", "name": "招牌珍珠奶茶", "desc": "锡兰红茶 + 鲜牛乳 + 黑糖珍珠", "price": 12, "spicy": 0, "cal": 380, "tags": ["招牌"], "options": ["cup", "sugar", "ice", "toppings"],
+           "prompt": "classic bubble milk tea with black tapioca pearls in a clear plastic cup with a wide straw"},
+          {"slug": "heitang-bobo", "name": "黑糖波波牛乳", "desc": "黑糖珍珠挂壁，配冰鲜牛乳", "price": 15, "spicy": 0, "cal": 420, "tags": ["招牌"], "options": ["cup", "ice", "toppings"],
+           "prompt": "brown sugar boba fresh milk with tiger stripes of syrup on the cup wall, clear cup"},
+          {"slug": "guihua-wulong", "name": "桂花乌龙鲜奶茶", "desc": "桂花乌龙冷萃茶底，花香清甜", "price": 14, "spicy": 0, "cal": 320, "tags": [], "options": ["cup", "sugar", "ice", "toppings"],
+           "prompt": "osmanthus oolong milk tea in a clear cup with dried osmanthus flowers on top"}
+        ]},
+        {"name": "鲜果茶", "icon": "🍋", "dishes": [
+          {"slug": "yangzhi-ganlu", "name": "杨枝甘露", "desc": "芒果、西柚、椰浆与西米", "price": 16, "spicy": 0, "cal": 350, "tags": ["招牌"], "options": ["cup", "sugar", "ice"],
+           "prompt": "mango pomelo sago dessert drink with fresh mango chunks in a clear cup, vibrant yellow"},
+          {"slug": "zhishi-putao", "name": "芝士葡萄", "desc": "现剥巨峰葡萄配咸芝士奶盖", "price": 18, "spicy": 0, "cal": 330, "tags": [], "options": ["sugar", "ice"],
+           "prompt": "purple grape fruit tea with cheese foam topping in a clear cup with whole grapes"},
+          {"slug": "shouda-ningmeng", "name": "手打柠檬茶", "desc": "香水柠檬暴打，鸭屎香单丛茶底", "price": 13, "spicy": 0, "cal": 120, "tags": ["清爽"], "options": ["cup", "sugar", "ice"],
+           "prompt": "hand-pounded lemon iced tea with many lime slices and ice in a tall clear cup"},
+          {"slug": "duorou-taotao", "name": "多肉桃桃", "desc": "水蜜桃果肉配茉莉绿茶", "price": 17, "spicy": 0, "cal": 260, "tags": ["新品"], "options": ["sugar", "ice"],
+           "prompt": "peach jasmine green tea with fresh peach chunks and ice in a clear cup, pink and green"}
+        ]},
+        {"name": "咖啡", "icon": "☕", "dishes": [
+          {"slug": "shengye-natie", "name": "生椰拿铁", "desc": "生椰乳 + 双份浓缩，丝滑醒神", "price": 15, "spicy": 0, "cal": 240, "tags": ["招牌", "咖啡"], "options": ["coffee_temp", "shot"],
+           "prompt": "iced coconut latte with layers of coconut milk and espresso in a clear glass"},
+          {"slug": "bing-meishi", "name": "冰美式", "desc": "云南保山咖啡豆，清爽回甘", "price": 10, "spicy": 0, "cal": 15, "tags": ["咖啡", "提神"], "options": ["coffee_temp", "shot"],
+           "prompt": "iced americano black coffee with ice cubes in a clear glass, condensation droplets"},
+          {"slug": "matcha-natie", "name": "抹茶拿铁", "desc": "宇治抹茶配燕麦奶", "price": 16, "spicy": 0, "cal": 260, "tags": [], "options": ["coffee_temp", "sugar"],
+           "prompt": "iced matcha latte with layers of green matcha and oat milk in a clear glass"}
+        ]}
+      ]
+    },
+    {
+      "slug": "shenye", "name": "深夜食堂·夜宵烧烤", "category": "bbq", "letter": "F", "logo": "🍢",
+      "location": "北门美食街 6 号", "description": "炭火现烤，宿舍楼下的深夜快乐",
+      "notice": "22:00 后夜宵档 8 折 · 烤串现点现烤请耐心等待", "tags": ["炭火", "夜宵", "聚餐"],
+      "distance_m": 650, "open_time": "11:00", "close_time": "01:00", "prep_capacity": 4, "avg_prep_minutes": 10, "daily_orders": 30,
+      "banner_prompt": "Chinese night market barbecue grill with sizzling lamb skewers over charcoal, smoke and warm orange glow, appetizing food photography",
+      "categories": [
+        {"name": "烤串", "icon": "🍢", "dishes": [
+          {"slug": "yangrouchuan", "name": "羊肉串（5串）", "desc": "内蒙古羔羊肉，肥瘦相间，炭火现烤", "price": 15, "spicy": 2, "cal": 420, "tags": ["招牌"], "options": ["spicy", "skewer_count"],
+           "prompt": "Chinese lamb skewers grilled over charcoal sprinkled with cumin and chili flakes on a metal tray"},
+          {"slug": "kao-jichi", "name": "奥尔良烤鸡翅（2只）", "desc": "外焦里嫩，蜜汁微辣", "price": 12, "spicy": 1, "cal": 380, "tags": [], "options": ["spicy"],
+           "prompt": "glazed grilled chicken wings on skewers with honey barbecue sauce and sesame"},
+          {"slug": "kao-wuhuarou", "name": "烤五花肉（5串）", "desc": "薄切五花，烤到微焦卷边", "price": 15, "spicy": 1, "cal": 520, "tags": [], "options": ["spicy"],
+           "prompt": "grilled pork belly skewers with crispy edges, cumin and chili powder"},
+          {"slug": "kao-jiucai", "name": "烤韭菜", "desc": "刷上蒜油，鲜嫩出汁", "price": 6, "spicy": 1, "cal": 90, "tags": ["素食"], "options": ["spicy"],
+           "prompt": "grilled garlic chives skewers brushed with oil and chili flakes on a tray"}
+        ]},
+        {"name": "招牌烤物", "icon": "🔥", "dishes": [
+          {"slug": "suanrong-qiezi", "name": "蒜蓉烤茄子", "desc": "整条长茄炭烤，铺满蒜蓉与小米辣", "price": 12, "spicy": 1, "cal": 260, "tags": ["素食", "招牌"], "options": ["spicy"],
+           "prompt": "Chinese grilled eggplant split open topped with lots of minced garlic, scallions and red chili on foil"},
+          {"slug": "xizhi-huajia", "name": "锡纸花甲粉", "desc": "花甲、粉丝与蒜蓉辣汁锡纸焖烤", "price": 22, "spicy": 2, "cal": 480, "tags": ["招牌"], "options": ["spicy"],
+           "prompt": "clams with glass vermicelli in spicy garlic sauce in an open tin foil tray"},
+          {"slug": "kao-yumi", "name": "黄油烤玉米", "desc": "刷黄油炭烤，香甜爆汁", "price": 8, "spicy": 0, "cal": 220, "tags": ["素食"], "options": [],
+           "prompt": "butter grilled sweet corn on the cob with charred marks on a plate"}
+        ]},
+        {"name": "主食饮品", "icon": "🍜", "dishes": [
+          {"slug": "kaolengmian", "name": "东北烤冷面", "desc": "鸡蛋、火腿肠、洋葱与酸甜酱", "price": 10, "spicy": 1, "cal": 450, "tags": ["小吃"], "options": ["spicy"],
+           "prompt": "Northeast Chinese grilled cold noodle kaolengmian rolled with egg, sausage, onion and sweet sauce, cut pieces"},
+          {"slug": "niurou-chaohefen", "name": "干炒牛河", "desc": "大火快炒，镬气十足", "price": 18, "spicy": 0, "cal": 720, "tags": ["不辣"], "options": [],
+           "prompt": "Cantonese beef chow fun stir-fried wide rice noodles with beef slices and bean sprouts on a plate"},
+          {"slug": "suanmeitang", "name": "冰镇酸梅汤", "desc": "乌梅山楂熬制，解辣解腻", "price": 6, "spicy": 0, "cal": 90, "tags": ["饮品"], "options": [],
+           "prompt": "iced Chinese sour plum drink suanmeitang, dark red, in a glass with ice cubes"}
+        ]}
+      ]
+    }
+  ],
+  "home_banners": [
+    {"slug": "welcome", "title": "开学季 · 新人立减 ¥5", "subtitle": "全场满 15 可用，食堂窗口也能用", "action": "coupons",
+     "prompt": "overhead flat lay of many colorful Chinese dishes on a long table, noodles, dumplings, stir-fry, bubble tea, festive warm light, food photography"},
+    {"slug": "ai", "title": "AI 帮我点", "subtitle": "说出口味和预算，小刻帮你挑好下单", "action": "ai",
+     "prompt": "cozy dinner table with several Chinese dishes and a smartphone, soft bokeh lights, warm tones, food photography"},
+    {"slug": "night", "title": "深夜食堂 · 22:00 后 8 折", "subtitle": "炭火烤串陪你熬夜赶 DDL", "merchant": "shenye", "action": "shop",
+     "prompt": "night street barbecue scene with skewers on a charcoal grill, glowing embers and string lights, food photography"},
+    {"slug": "tea", "title": "Sip Lab 第二杯半价", "subtitle": "自习续命，下午茶时段专享", "merchant": "siplab", "action": "shop",
+     "prompt": "row of colorful bubble tea and fruit tea cups on a pastel background, bright product photography"}
+  ]
+}

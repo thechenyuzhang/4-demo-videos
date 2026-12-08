@@ -1,0 +1,149 @@
+# CampusBite CD — TEMPLATE. Builds immutable images, pushes them to GHCR and
+# deploys with Helm. Nothing runs unless the repository variable
+# CD_ENABLED is set to "true". Production deploys require a manual approval:
+# configure required reviewers on the `production` GitHub Environment.
+#
+# Required (configure in GitHub, never commit):
+#   vars.CD_ENABLED                 "true" to enable this workflow
+#   secrets.KUBE_CONFIG_STAGING     base64 kubeconfig for the staging cluster
+#   secrets.KUBE_CONFIG_PRODUCTION  base64 kubeconfig for the production cluster
+# The app's own secrets (DATABASE_URL, REDIS_URL, JWT_SECRET, ADMIN_TOKEN)
+# live in the cluster as Secret `campusbite-secrets` (External Secrets).
+name: campusbite-cd
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        type: choice
+        options: [staging, production]
+        default: staging
+  push:
+    tags: ["campusbite-v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: campusbite-cd-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_PREFIX: ghcr.io/${{ github.repository_owner }}
+
+jobs:
+  build-push:
+    name: Build & push ${{ matrix.image }}
+    if: vars.CD_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - image: campusbite-api
+            context: 03-campus-bite/services/api
+            file: 03-campus-bite/services/api/Dockerfile
+          - image: campusbite-merchant
+            context: 03-campus-bite
+            file: 03-campus-bite/apps/merchant/Dockerfile
+          - image: campusbite-mobile-web
+            context: 03-campus-bite
+            file: 03-campus-bite/apps/mobile/Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_PREFIX }}/${{ matrix.image }}
+          tags: |
+            type=sha,format=long,prefix=
+            type=match,pattern=campusbite-v(.*),group=1
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            APP_VERSION=${{ github.ref_name }}
+            GIT_COMMIT=${{ github.sha }}
+          provenance: true
+          sbom: true
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+
+  deploy-staging:
+    name: Deploy · staging
+    needs: build-push
+    if: vars.CD_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: https://m.staging.campusbite.example.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Configure kubeconfig
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG_STAGING }}
+        run: |
+          mkdir -p "$HOME/.kube"
+          echo "$KUBE_CONFIG" | base64 -d > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+      - name: helm upgrade --install (staging)
+        working-directory: 03-campus-bite
+        run: |
+          helm upgrade --install campusbite deploy/helm/campusbite \
+            --namespace campusbite-staging --create-namespace \
+            --set global.imageRegistry="${IMAGE_PREFIX}" \
+            --set image.tag="${GITHUB_SHA}" \
+            --set existingSecret=campusbite-secrets \
+            --set config.DEMO_MODE=true \
+            --set ingress.hosts.api=api.staging.campusbite.example.com \
+            --set ingress.hosts.merchant=merchant.staging.campusbite.example.com \
+            --set ingress.hosts.mobile=m.staging.campusbite.example.com \
+            --set web.apiUrl=https://api.staging.campusbite.example.com \
+            --atomic --wait --timeout 10m
+          helm test campusbite -n campusbite-staging
+
+  deploy-production:
+    name: Deploy · production (manual approval)
+    needs: deploy-staging
+    if: vars.CD_ENABLED == 'true' && (github.event_name == 'push' || inputs.environment == 'production')
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://m.campusbite.example.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Configure kubeconfig
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG_PRODUCTION }}
+        run: |
+          mkdir -p "$HOME/.kube"
+          echo "$KUBE_CONFIG" | base64 -d > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+      - name: helm upgrade --install (production)
+        working-directory: 03-campus-bite
+        run: |
+          helm upgrade --install campusbite deploy/helm/campusbite \
+            --namespace campusbite --create-namespace \
+            -f deploy/helm/campusbite/values-production.yaml \
+            --set global.imageRegistry="${IMAGE_PREFIX}" \
+            --set image.tag="${GITHUB_SHA}" \
+            --atomic --wait --timeout 15m
+          helm test campusbite -n campusbite
