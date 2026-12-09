@@ -1,0 +1,53 @@
+{
+  "slug": "01-vibe-social",
+  "model": {
+    "dit": "acestep-v15-turbo",
+    "lm": "acestep-5Hz-lm-1.7B",
+    "hf_repo": "ACE-Step/Ace-Step1.5",
+    "license": "MIT"
+  },
+  "seed": 1101,
+  "duration_requested_s": 290,
+  "duration_s": 290.0,
+  "sample_rate": 48000,
+  "channels": 2,
+  "generation_time_s": 101.3,
+  "params": {
+    "caption": "An entirely instrumental lo-fi chill pop background track. Warm analog synth pads, soft plucked synth chords, mellow electric piano, round warm bass, laid-back groove with soft kick, gentle rimshot and light shuffled hi-hats. Bright, playful, youthful, friendly and optimistic. Steady relaxed energy from start to end, simple repeating chord loop, no lead melody, smooth modern mix, background music for an app demo video.",
+    "lyrics": "[Instrumental]",
+    "bpm": 104,
+    "keyscale": "F Major",
+    "timesignature": "4",
+    "duration": 290,
+    "normalization_db": -1.0,
+    "fade_in_duration": 2.0,
+    "fade_out_duration": 4.0,
+    "inference_steps": 8,
+    "seed": 1101,
+    "shift": 3.0,
+    "thinking": true,
+    "lm_temperature": 0.85,
+    "lm_cfg_scale": 2.0,
+    "lm_top_p": 0.9,
+    "use_cot_metas": false,
+    "use_cot_caption": false
+  },
+  "lm_metadata": {
+    "bpm": 104,
+    "keyscale": "F Major",
+    "timesignature": "4",
+    "duration": 290
+  },
+  "time_costs": {
+    "lm_phase1_time": 0.0,
+    "lm_phase2_time": 31.538078784942627,
+    "lm_total_time": 31.538078784942627,
+    "dit_diffusion_time_cost": 17.186459064483643,
+    "dit_diffusion_per_step_time_cost": 2.1483073830604553,
+    "dit_total_time_cost": 56.39833879470825,
+    "dit_sampler_mode": "euler",
+    "dit_offload_time_cost": 0.0,
+    "dit_vae_decode_time_cost": 39.21115589141846,
+    "pipeline_total_time": 87.93641757965088
+  }
+}

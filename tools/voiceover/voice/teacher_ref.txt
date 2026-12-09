@@ -1,0 +1,1 @@
+大家好，欢迎来到今天的项目讲解。我们要看的第一个项目，叫同频 Vibe。它的后端用的是 Next.js 16 和 Vercel AI SDK，数据层是 Drizzle 加 SQLite；推荐算法结合了 Embedding 向量相似度和 MMR 多样性重排。

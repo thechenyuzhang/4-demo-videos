@@ -1,0 +1,53 @@
+{
+  "slug": "03-campus-bite",
+  "model": {
+    "dit": "acestep-v15-turbo",
+    "lm": "acestep-5Hz-lm-1.7B",
+    "hf_repo": "ACE-Step/Ace-Step1.5",
+    "license": "MIT"
+  },
+  "seed": 3303,
+  "duration_requested_s": 290,
+  "duration_s": 290.0,
+  "sample_rate": 48000,
+  "channels": 2,
+  "generation_time_s": 132.6,
+  "params": {
+    "caption": "An entirely instrumental cheerful acoustic funk groove. Bright strummed acoustic guitar, plucky ukulele, playful marimba, clean funky electric guitar rhythm, bouncy bassline, light percussion with shaker, hand claps and tight drums. Warm, sunny, happy and friendly, upbeat but relaxed, steady groove throughout, no lead melody, background music for a campus food app commercial.",
+    "lyrics": "[Instrumental]",
+    "bpm": 110,
+    "keyscale": "G Major",
+    "timesignature": "4",
+    "duration": 290,
+    "normalization_db": -1.0,
+    "fade_in_duration": 2.0,
+    "fade_out_duration": 4.0,
+    "inference_steps": 8,
+    "seed": 3303,
+    "shift": 3.0,
+    "thinking": true,
+    "lm_temperature": 0.85,
+    "lm_cfg_scale": 2.0,
+    "lm_top_p": 0.9,
+    "use_cot_metas": false,
+    "use_cot_caption": false
+  },
+  "lm_metadata": {
+    "bpm": 110,
+    "keyscale": "G Major",
+    "timesignature": "4",
+    "duration": 290
+  },
+  "time_costs": {
+    "lm_phase1_time": 0.0,
+    "lm_phase2_time": 47.69044303894043,
+    "lm_total_time": 47.69044303894043,
+    "dit_diffusion_time_cost": 30.146913766860962,
+    "dit_diffusion_per_step_time_cost": 3.7683642208576202,
+    "dit_total_time_cost": 68.00973176956177,
+    "dit_sampler_mode": "euler",
+    "dit_offload_time_cost": 0.0,
+    "dit_vae_decode_time_cost": 37.862144947052,
+    "pipeline_total_time": 115.7001748085022
+  }
+}

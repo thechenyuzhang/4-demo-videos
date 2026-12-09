@@ -1,0 +1,53 @@
+{
+  "slug": "02-lumen-research",
+  "model": {
+    "dit": "acestep-v15-turbo",
+    "lm": "acestep-5Hz-lm-1.7B",
+    "hf_repo": "ACE-Step/Ace-Step1.5",
+    "license": "MIT"
+  },
+  "seed": 2202,
+  "duration_requested_s": 290,
+  "duration_s": 290.0,
+  "sample_rate": 48000,
+  "channels": 2,
+  "generation_time_s": 128.6,
+  "params": {
+    "caption": "An entirely instrumental calm ambient piano piece for focused study. Soft felt piano playing gentle, sparse broken chords, warm sustained string pads, subtle cello, airy and intimate texture. Thoughtful, contemplative, quietly hopeful, academic mood. Even, steady dynamics with no dramatic builds or drops, minimal and unobtrusive, background music for a research and reading video.",
+    "lyrics": "[Instrumental]",
+    "bpm": 84,
+    "keyscale": "D Major",
+    "timesignature": "4",
+    "duration": 290,
+    "normalization_db": -1.0,
+    "fade_in_duration": 2.0,
+    "fade_out_duration": 4.0,
+    "inference_steps": 8,
+    "seed": 2202,
+    "shift": 3.0,
+    "thinking": true,
+    "lm_temperature": 0.85,
+    "lm_cfg_scale": 2.0,
+    "lm_top_p": 0.9,
+    "use_cot_metas": false,
+    "use_cot_caption": false
+  },
+  "lm_metadata": {
+    "bpm": 84,
+    "keyscale": "D Major",
+    "timesignature": "4",
+    "duration": 290
+  },
+  "time_costs": {
+    "lm_phase1_time": 0.0,
+    "lm_phase2_time": 37.93045401573181,
+    "lm_total_time": 37.93045401573181,
+    "dit_diffusion_time_cost": 31.378410816192627,
+    "dit_diffusion_per_step_time_cost": 3.9223013520240784,
+    "dit_total_time_cost": 70.60656070709229,
+    "dit_sampler_mode": "euler",
+    "dit_offload_time_cost": 0.0,
+    "dit_vae_decode_time_cost": 39.22750282287598,
+    "pipeline_total_time": 108.5370147228241
+  }
+}

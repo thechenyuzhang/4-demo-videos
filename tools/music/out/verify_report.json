@@ -1,0 +1,790 @@
+{
+  "01-vibe-social": {
+    "duration_s": 290.0,
+    "sample_rate": 48000,
+    "channels": 2,
+    "subtype": "PCM_24",
+    "integrated_lufs": -14.0,
+    "lra_lu": 3.0,
+    "true_peak_dbtp": -1.0,
+    "peak_dbfs": -1.0,
+    "samples_at_peak(clip_indicator)": 1,
+    "rms_db_p10_p50_p90": [
+      -18.9,
+      -15.9,
+      -14.7
+    ],
+    "longest_quiet_run_s(<-45dB)": 0,
+    "min_1s_rms_db_body": -38.4,
+    "whisper_mix": {
+      "language": "en",
+      "n_segments": 10,
+      "segments": [
+        {
+          "t": "0-30s",
+          "text": "Let's go.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.85,
+          "compression_ratio": 0.5
+        },
+        {
+          "t": "30-40s",
+          "text": "so",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -1.33,
+          "compression_ratio": 0.2
+        },
+        {
+          "t": "60-90s",
+          "text": "I'm going to go ahead and get a little bit of a little bit of a little bit of a ",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.26,
+          "compression_ratio": 15.1
+        },
+        {
+          "t": "90-120s",
+          "text": "I'm going to go ahead and get a little bit of a little bit of a little bit of a ",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.27,
+          "compression_ratio": 15.1
+        },
+        {
+          "t": "120-130s",
+          "text": "so",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -1.5,
+          "compression_ratio": 0.2
+        },
+        {
+          "t": "150-160s",
+          "text": "so",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -1.4,
+          "compression_ratio": 0.2
+        },
+        {
+          "t": "180-190s",
+          "text": "so",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -1.41,
+          "compression_ratio": 0.2
+        },
+        {
+          "t": "210-240s",
+          "text": "I'm going to go ahead and get a little bit of a little bit of a little bit of a ",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.27,
+          "compression_ratio": 15.1
+        },
+        {
+          "t": "240-270s",
+          "text": "Let's go.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.62,
+          "compression_ratio": 0.5
+        },
+        {
+          "t": "270-300s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.64,
+          "compression_ratio": 0.6
+        }
+      ],
+      "credible_speech_segments": []
+    },
+    "ast": {
+      "windows": 29,
+      "music_prob_mean": 0.823,
+      "voice_label_max": {
+        "Speech": 0.024,
+        "Singing": 0.006,
+        "Vocal music": 0.0,
+        "Choir": 0.0,
+        "Male singing": 0.0,
+        "Female singing": 0.0,
+        "Child singing": 0.0,
+        "Rapping": 0.005,
+        "Humming": 0.0,
+        "Chant": 0.0,
+        "Narration, monologue": 0.0
+      },
+      "top_voice_label": "Speech",
+      "top_voice_window_s": "230-240"
+    },
+    "demucs_vocals": {
+      "vocal_to_mix_db_median": -59.6,
+      "vocal_to_mix_db_max_1s": -14.0,
+      "seconds_vocal_above_-12dB": 0,
+      "seconds_vocal_above_-18dB": 2
+    },
+    "whisper_vocal_stem": {
+      "language": "en",
+      "n_segments": 10,
+      "segments": [
+        {
+          "t": "0-30s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.19,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "30-60s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.27,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "60-90s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.21,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "90-120s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.19,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "120-150s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.26,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "150-180s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.28,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "180-210s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.2,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "210-240s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.21,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "240-270s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.24,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "270-300s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.5,
+          "compression_ratio": 0.6
+        }
+      ],
+      "credible_speech_segments": []
+    }
+  },
+  "02-lumen-research": {
+    "duration_s": 290.0,
+    "sample_rate": 48000,
+    "channels": 2,
+    "subtype": "PCM_24",
+    "integrated_lufs": -16.0,
+    "lra_lu": 10.6,
+    "true_peak_dbtp": -1.0,
+    "peak_dbfs": -1.0,
+    "samples_at_peak(clip_indicator)": 1,
+    "rms_db_p10_p50_p90": [
+      -29.7,
+      -21.4,
+      -16.3
+    ],
+    "longest_quiet_run_s(<-45dB)": 0,
+    "min_1s_rms_db_body": -39.1,
+    "whisper_mix": {
+      "language": "en",
+      "n_segments": 10,
+      "segments": [
+        {
+          "t": "0-2s",
+          "text": "The",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -2.1,
+          "compression_ratio": 0.3
+        },
+        {
+          "t": "30-60s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.59,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "60-90s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.42,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "90-120s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.56,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "120-150s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.53,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "150-180s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.47,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "180-210s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.58,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "210-240s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.4,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "240-270s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.59,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "270-300s",
+          "text": "I'm sorry.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -1.39,
+          "compression_ratio": 0.6
+        }
+      ],
+      "credible_speech_segments": []
+    },
+    "ast": {
+      "windows": 29,
+      "music_prob_mean": 0.767,
+      "voice_label_max": {
+        "Speech": 0.005,
+        "Singing": 0.003,
+        "Vocal music": 0.001,
+        "Choir": 0.0,
+        "Male singing": 0.0,
+        "Female singing": 0.0,
+        "Child singing": 0.0,
+        "Rapping": 0.0,
+        "Humming": 0.001,
+        "Chant": 0.001,
+        "Narration, monologue": 0.0
+      },
+      "top_voice_label": "Speech",
+      "top_voice_window_s": "80-90"
+    },
+    "demucs_vocals": {
+      "vocal_to_mix_db_median": -60.6,
+      "vocal_to_mix_db_max_1s": -24.3,
+      "seconds_vocal_above_-12dB": 0,
+      "seconds_vocal_above_-18dB": 0
+    },
+    "whisper_vocal_stem": {
+      "language": "en",
+      "n_segments": 10,
+      "segments": [
+        {
+          "t": "0-30s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.15,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "30-60s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.15,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "60-90s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.18,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "90-120s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.21,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "120-150s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.21,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "150-180s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.21,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "180-210s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.19,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "210-240s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.21,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "240-270s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.2,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "270-300s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.27,
+          "compression_ratio": 0.6
+        }
+      ],
+      "credible_speech_segments": []
+    }
+  },
+  "03-campus-bite": {
+    "duration_s": 290.0,
+    "sample_rate": 48000,
+    "channels": 2,
+    "subtype": "PCM_24",
+    "integrated_lufs": -15.8,
+    "lra_lu": 1.2,
+    "true_peak_dbtp": -1.0,
+    "peak_dbfs": -1.0,
+    "samples_at_peak(clip_indicator)": 1,
+    "rms_db_p10_p50_p90": [
+      -18.8,
+      -17.9,
+      -17.1
+    ],
+    "longest_quiet_run_s(<-45dB)": 0,
+    "min_1s_rms_db_body": -22.3,
+    "whisper_mix": {
+      "language": "en",
+      "n_segments": 10,
+      "segments": [
+        {
+          "t": "0-2s",
+          "text": "The",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -1.9,
+          "compression_ratio": 0.3
+        },
+        {
+          "t": "30-60s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.6,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "60-90s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.58,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "90-120s",
+          "text": "I'm going to go ahead and put it in the middle of the room.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -1.47,
+          "compression_ratio": 1.0
+        },
+        {
+          "t": "120-150s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.57,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "150-180s",
+          "text": "I'm going to go ahead and get a little bit of a little bit of a little bit of a ",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.24,
+          "compression_ratio": 15.1
+        },
+        {
+          "t": "180-210s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.62,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "210-240s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.61,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "240-270s",
+          "text": "I'm going to go ahead and put it in the middle of the room.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -1.4,
+          "compression_ratio": 1.0
+        },
+        {
+          "t": "270-300s",
+          "text": "I'm going to go to the next video.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -1.52,
+          "compression_ratio": 0.9
+        }
+      ],
+      "credible_speech_segments": []
+    },
+    "ast": {
+      "windows": 29,
+      "music_prob_mean": 0.847,
+      "voice_label_max": {
+        "Speech": 0.049,
+        "Singing": 0.007,
+        "Vocal music": 0.0,
+        "Choir": 0.0,
+        "Male singing": 0.0,
+        "Female singing": 0.001,
+        "Child singing": 0.0,
+        "Rapping": 0.001,
+        "Humming": 0.0,
+        "Chant": 0.0,
+        "Narration, monologue": 0.001
+      },
+      "top_voice_label": "Speech",
+      "top_voice_window_s": "200-210"
+    },
+    "demucs_vocals": {
+      "vocal_to_mix_db_median": -59.8,
+      "vocal_to_mix_db_max_1s": -50.1,
+      "seconds_vocal_above_-12dB": 0,
+      "seconds_vocal_above_-18dB": 0
+    },
+    "whisper_vocal_stem": {
+      "language": "en",
+      "n_segments": 10,
+      "segments": [
+        {
+          "t": "0-30s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.12,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "30-60s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.14,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "60-90s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.13,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "90-120s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.13,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "120-150s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.14,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "150-180s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.14,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "180-210s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.13,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "210-240s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.13,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "240-270s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.15,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "270-300s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.21,
+          "compression_ratio": 0.6
+        }
+      ],
+      "credible_speech_segments": []
+    }
+  },
+  "04-medvision": {
+    "duration_s": 290.0,
+    "sample_rate": 48000,
+    "channels": 2,
+    "subtype": "PCM_24",
+    "integrated_lufs": -16.2,
+    "lra_lu": 4.5,
+    "true_peak_dbtp": -0.9,
+    "peak_dbfs": -1.0,
+    "samples_at_peak(clip_indicator)": 1,
+    "rms_db_p10_p50_p90": [
+      -21.5,
+      -16.9,
+      -15.6
+    ],
+    "longest_quiet_run_s(<-45dB)": 0,
+    "min_1s_rms_db_body": -26.2,
+    "whisper_mix": {
+      "language": "en",
+      "n_segments": 10,
+      "segments": [
+        {
+          "t": "0-2s",
+          "text": "Music",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -1.83,
+          "compression_ratio": 0.4
+        },
+        {
+          "t": "30-40s",
+          "text": "so",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -1.25,
+          "compression_ratio": 0.2
+        },
+        {
+          "t": "60-90s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.54,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "90-102s",
+          "text": "so",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -1.25,
+          "compression_ratio": 0.2
+        },
+        {
+          "t": "120-130s",
+          "text": "so",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -1.38,
+          "compression_ratio": 0.2
+        },
+        {
+          "t": "150-180s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.35,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "180-190s",
+          "text": "so",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -1.27,
+          "compression_ratio": 0.2
+        },
+        {
+          "t": "210-240s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.54,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "240-270s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.48,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "270-300s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.36,
+          "compression_ratio": 0.6
+        }
+      ],
+      "credible_speech_segments": []
+    },
+    "ast": {
+      "windows": 29,
+      "music_prob_mean": 0.761,
+      "voice_label_max": {
+        "Speech": 0.073,
+        "Singing": 0.009,
+        "Vocal music": 0.002,
+        "Choir": 0.002,
+        "Male singing": 0.001,
+        "Female singing": 0.0,
+        "Child singing": 0.0,
+        "Rapping": 0.001,
+        "Humming": 0.003,
+        "Chant": 0.003,
+        "Narration, monologue": 0.001
+      },
+      "top_voice_label": "Speech",
+      "top_voice_window_s": "220-230"
+    },
+    "demucs_vocals": {
+      "vocal_to_mix_db_median": -57.3,
+      "vocal_to_mix_db_max_1s": -30.9,
+      "seconds_vocal_above_-12dB": 0,
+      "seconds_vocal_above_-18dB": 0
+    },
+    "whisper_vocal_stem": {
+      "language": "en",
+      "n_segments": 10,
+      "segments": [
+        {
+          "t": "0-30s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.13,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "30-60s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.14,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "60-90s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.13,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "90-120s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.19,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "120-150s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.17,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "150-180s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.15,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "180-210s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.13,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "210-240s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.13,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "240-270s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.16,
+          "compression_ratio": 0.6
+        },
+        {
+          "t": "270-300s",
+          "text": "Thank you.",
+          "no_speech_prob": 0.0,
+          "avg_logprob": -0.31,
+          "compression_ratio": 0.6
+        }
+      ],
+      "credible_speech_segments": []
+    }
+  }
+}

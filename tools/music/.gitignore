@@ -1,0 +1,12 @@
+# Python env + upstream ACE-Step source checkout (re-create with the README steps)
+.venv/
+ACE-Step-1.5/
+
+# Model weights (~10 GB, downloaded from HuggingFace on first run)
+checkpoints/
+
+__pycache__/
+
+# Generated audio (~83 MB each) — regenerate with generate.py; the per-track .json + verify_report.json are kept
+out/*.wav
+.cache/

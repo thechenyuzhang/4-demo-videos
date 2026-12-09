@@ -1,0 +1,53 @@
+{
+  "slug": "04-medvision",
+  "model": {
+    "dit": "acestep-v15-turbo",
+    "lm": "acestep-5Hz-lm-1.7B",
+    "hf_repo": "ACE-Step/Ace-Step1.5",
+    "license": "MIT"
+  },
+  "seed": 4404,
+  "duration_requested_s": 290,
+  "duration_s": 290.0,
+  "sample_rate": 48000,
+  "channels": 2,
+  "generation_time_s": 116.1,
+  "params": {
+    "caption": "An entirely instrumental cinematic ambient electronic underscore. Pulsing soft synth bass, gentle repeating synth arpeggios, warm evolving pads, subtle electronic percussion, clean modern high-tech atmosphere. Serious, focused, calm, trustworthy and confident. Steady restrained energy, no big drops, no lead melody, background music for a medical imaging technology presentation.",
+    "lyrics": "[Instrumental]",
+    "bpm": 96,
+    "keyscale": "A Minor",
+    "timesignature": "4",
+    "duration": 290,
+    "normalization_db": -1.0,
+    "fade_in_duration": 2.0,
+    "fade_out_duration": 4.0,
+    "inference_steps": 8,
+    "seed": 4404,
+    "shift": 3.0,
+    "thinking": true,
+    "lm_temperature": 0.85,
+    "lm_cfg_scale": 2.0,
+    "lm_top_p": 0.9,
+    "use_cot_metas": false,
+    "use_cot_caption": false
+  },
+  "lm_metadata": {
+    "bpm": 96,
+    "keyscale": "A Minor",
+    "timesignature": "4",
+    "duration": 290
+  },
+  "time_costs": {
+    "lm_phase1_time": 0.0,
+    "lm_phase2_time": 36.56929802894592,
+    "lm_total_time": 36.56929802894592,
+    "dit_diffusion_time_cost": 27.664513111114502,
+    "dit_diffusion_per_step_time_cost": 3.4580641388893127,
+    "dit_total_time_cost": 64.63324642181396,
+    "dit_sampler_mode": "euler",
+    "dit_offload_time_cost": 0.0,
+    "dit_vae_decode_time_cost": 36.968013048172,
+    "pipeline_total_time": 101.20254445075989
+  }
+}
