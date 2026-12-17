@@ -51,3 +51,10 @@ videos/**/_raw/
 # runtime logs and pid files
 .logs/
 *.pid
+
+# Local development files
+.eslintcache
+*.py[cod]
+.env.*
+!.env.example
+!.env.sample
