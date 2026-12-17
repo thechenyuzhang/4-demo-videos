@@ -2,9 +2,18 @@
 
 [中文演示与运行指南](README.zh-CN.md) · [Shared development conventions](docs/CONVENTIONS.md)
 
-A social feed, a research library, a campus canteen and an imaging workstation all use AI. Their interfaces ask different questions of the user. Should I trust this recommendation? Can I check this citation? What did the merchant receive? Which part of the image influenced this prediction?
+**Start with [Lumen](videos/02-lumen-research.mp4) at 0:54.** A research assistant makes a claim about a paper. How quickly can a reader decide whether the paper supports it?
 
-Each recording follows a complete interaction with Mandarin narration. Select a poster to open the MP4, or download the file if GitHub shows a size warning. The chapter lists are plain text and can be read without installing anything.
+| 0:54 · Research assistant | 1:20 · Paper reader |
+| --- | --- |
+| [![Answer with numbered references](02-lumen-research/docs/screenshots/04-agent.png)](02-lumen-research/docs/screenshots/04-agent.png) | [![Citation located in the source PDF](02-lumen-research/docs/screenshots/05-citation.png)](02-lumen-research/docs/screenshots/05-citation.png) |
+| Choose one claim and preview the passage behind its numbered reference. | Follow the reference into the PDF. Read the highlighted passage and the sentence on either side. |
+
+The interaction saves a manual search for the quotation. Deciding whether a sentence overstates the evidence still takes a reader.
+
+## Watch the four demos
+
+The recordings have Mandarin narration. The English notes below point to one decision in each demo. Select a poster to open the MP4 or download it if GitHub shows a size warning. Timestamps link to chapter lists.
 
 | Recording | Moment to inspect | Code and stack |
 | --- | --- | --- |
@@ -12,6 +21,11 @@ Each recording follows a complete interaction with Mandarin narration. Select a 
 | [![Lumen research library](videos/posters/02-lumen-research.jpg)](videos/02-lumen-research.mp4) | **Lumen** · [1:20](videos/02-lumen-research.chapters.txt) · Follow a reference back into the paper reader and inspect the selected passage. | [Spring Boot, Java and Vue](02-lumen-research/README.md) |
 | [![CampusBite ordering and merchant views](videos/posters/03-campus-bite.jpg)](videos/03-campus-bite.mp4) | **CampusBite** · [1:34](videos/03-campus-bite.chapters.txt) · Compare the merchant accepting an order with the status shown to the student. | [Go, PostgreSQL, Redis, Expo and React](03-campus-bite/README.md) |
 | [![MedVision image viewer](videos/posters/04-medvision.jpg)](videos/04-medvision.mp4) | **MedVision** · [0:53](videos/04-medvision.chapters.txt) · Compare a prediction with its heatmap, then inspect nearby examples in feature space. | [Python, FastAPI, PyTorch and SvelteKit](04-medvision/README.md) |
+
+The videos demonstrate interface behavior under prepared conditions. They do not measure production reliability. MedVision is an educational demonstration with no clinical validation here. CampusBite’s nested workflow files illustrate deployment configuration and are outside the repository’s root Actions directory.
+
+<details>
+<summary>Check the recordings offline or start an application</summary>
 
 ## Check the archive offline
 
@@ -35,4 +49,4 @@ cd 01-vibe-social
 
 Open `http://localhost:4100`. Use `./dev.sh stop` from the same directory to shut down the demo. For recording and narration, see the [recorder](tools/demo-recorder/) and [voiceover tools](tools/voiceover/). Recheck chapter times after any edit to the footage.
 
-The videos demonstrate interface behavior under prepared conditions. They do not measure production reliability. MedVision is an educational demonstration with no clinical validation here. CampusBite’s nested workflow files illustrate deployment configuration and are outside the repository’s root Actions directory.
+</details>
